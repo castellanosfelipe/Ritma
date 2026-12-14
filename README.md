@@ -10,6 +10,8 @@ Registra hábitos por tiempo o cantidad, revisa tu historial y compara períodos
 
 Desde la demostración, pulsa **Iniciar sesión**. En el celular, toca primero el avatar para abrir el menú de usuario. Puedes seguir usando tu correo y contraseña o configurar una llave de acceso (passkey).
 
+**Ver en video** · [Recuperar la contraseña](https://castellanosfelipe.github.io/Ritma/#06) · [Crear y usar una passkey](https://castellanosfelipe.github.io/Ritma/#07)
+
 1. Inicia sesión con tu contraseña en [ritma.felipepena.co](https://ritma.felipepena.co/). Abre el menú de tu perfil y selecciona **Llaves de acceso**.
 2. Pulsa **Añadir llave de acceso**, escribe un nombre que te ayude a reconocerla y confirma tu contraseña. Pulsa **Crear llave** y sigue las instrucciones de tu dispositivo para guardarla.
 3. La próxima vez pulsa **Usar llave de acceso**. Confirma con el método que te ofrezca tu dispositivo, como la huella, el rostro o el PIN.
@@ -20,7 +22,7 @@ Si olvidaste la contraseña, selecciona **¿Olvidaste tu contraseña?** en el fo
 
 ## Videotutoriales
 
-**[▶ Ver los cinco tutoriales en línea](https://castellanosfelipe.github.io/Ritma/)** · 5 min 05 s en total
+**[▶ Ver los siete tutoriales en línea](https://castellanosfelipe.github.io/Ritma/)** · 7 min 10 s en total
 
 Elige una portada o un título para reproducir el video en tu navegador, sin instalar Ritma ni descargar archivos. Los tutoriales tienen narración y subtítulos en español. En **Transcripción**, pulsa una marca de tiempo para ir directamente a ese paso.
 
@@ -31,6 +33,10 @@ Elige una portada o un título para reproducir el video en tu navegador, sin ins
 | [<img src="public/tutoriales/03-meta-semanal.webp" width="240" alt="Abrir el tutorial 3 de Ritma">](https://castellanosfelipe.github.io/Ritma/#03) | **[Metas por cantidad](https://castellanosfelipe.github.io/Ritma/#03)** · 1:01<br>Configura una meta semanal de tres paseos y registra las salidas con los botones rápidos.<br>[Subtítulos en español](public/tutoriales/03-meta-semanal.vtt) |
 | [<img src="public/tutoriales/04-estadisticas-historial.webp" width="240" alt="Abrir el tutorial 4 de Ritma">](https://castellanosfelipe.github.io/Ritma/#04) | **[Progreso e historial](https://castellanosfelipe.github.io/Ritma/#04)** · 1:08<br>Compara dos períodos, cambia el gráfico y usa el calendario para corregir un registro.<br>[Subtítulos en español](public/tutoriales/04-estadisticas-historial.vtt) |
 | [<img src="public/tutoriales/05-gestionar-habitos.webp" width="240" alt="Abrir el tutorial 5 de Ritma">](https://castellanosfelipe.github.io/Ritma/#05) | **[Organiza tus hábitos](https://castellanosfelipe.github.io/Ritma/#05)** · 0:58<br>Ajusta una meta, pausa un hábito y aprende a reanudarlo o archivarlo sin perder su historial.<br>[Subtítulos en español](public/tutoriales/05-gestionar-habitos.vtt) |
+| [<img src="public/tutoriales/06-recuperar-contrasena.webp" width="240" alt="Abrir el tutorial 6 de Ritma">](https://castellanosfelipe.github.io/Ritma/#06) | **[Recupera tu contraseña](https://castellanosfelipe.github.io/Ritma/#06)** · 1:04<br>Solicita el enlace de recuperación por correo, guarda una contraseña nueva y vuelve a iniciar sesión.<br>[Subtítulos en español](public/tutoriales/06-recuperar-contrasena.vtt) |
+| [<img src="public/tutoriales/07-llave-de-acceso.webp" width="240" alt="Abrir el tutorial 7 de Ritma">](https://castellanosfelipe.github.io/Ritma/#07) | **[Acceso con passkey](https://castellanosfelipe.github.io/Ritma/#07)** · 1:01<br>Registra una llave de acceso en tu perfil y úsala para entrar con tu huella, tu rostro o tu PIN.<br>[Subtítulos en español](public/tutoriales/07-llave-de-acceso.vtt) |
+
+Los tutoriales usan datos de ejemplo. La pantalla de confirmación de la llave es una ilustración y puede variar según tu dispositivo.
 
 ## Ejecutar en local
 
