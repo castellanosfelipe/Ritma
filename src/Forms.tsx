@@ -59,7 +59,7 @@ function useSaving() {
   }
   return { busy, error, setError, run }
 }
-function Feedback({ text }: { text: string }) {
+export function Feedback({ text }: { text: string }) {
   return text ? (
     <p role="alert" className="feedback">
       <AlertCircle size={18} />
@@ -67,7 +67,7 @@ function Feedback({ text }: { text: string }) {
     </p>
   ) : null
 }
-function Actions({
+export function Actions({
   cancel,
   busy,
   label,

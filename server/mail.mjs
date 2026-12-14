@@ -4,18 +4,44 @@ import { randomUUID } from 'node:crypto'
 import nodemailer from 'nodemailer'
 
 const subject = 'Cambia tu contraseña de Ritma'
+const expiry = 'El enlace funciona una sola vez y caduca en 30 minutos.'
+const warning =
+  'Al cambiar tu contraseña se cerrarán las sesiones abiertas y se anularán tus llaves de acceso. Podrás añadirlas de nuevo al iniciar sesión.'
+const ignore = 'Si no solicitaste este cambio, ignora el mensaje. Tu contraseña seguirá igual.'
 
 const message = (url) =>
   [
     'Hola,',
     '',
-    'Usa este enlace para cambiar tu contraseña de Ritma durante los próximos 30 minutos.',
+    'Para elegir una nueva contraseña de Ritma, abre este enlace.',
     url,
     '',
-    'Si tú no solicitaste este cambio, puedes ignorar el mensaje. Tu contraseña seguirá igual.',
+    expiry,
+    warning,
+    '',
+    ignore,
     '',
     'Ritma',
   ].join('\n')
+
+function htmlMessage(url) {
+  const href = new URL(url).href.replaceAll('&', '&amp;').replaceAll('"', '&quot;')
+  return `<!doctype html>
+<html lang="es"><body style="margin:0;padding:28px 14px;background:#f6f5fb;color:#292439;font:16px/1.55 Arial,sans-serif">
+  <div style="max-width:480px;margin:auto;padding:32px;background:#fff;border:1px solid #e8e4ef;border-radius:18px">
+    <strong style="color:#6941d7;font-size:21px">Ritma</strong>
+    <h1 style="font-size:24px;line-height:1.25;margin:24px 0 12px">Cambia tu contraseña</h1>
+    <p style="margin:0 0 22px">Recibimos una solicitud para recuperar el acceso a tu cuenta. ${expiry}</p>
+    <a href="${href}" style="display:inline-block;background:#6641cf;border-radius:10px;color:white;padding:12px 20px;font-weight:bold;text-decoration:none">Elegir nueva contraseña</a>
+    <p style="margin:24px 0 12px">${warning}</p>
+    <p style="margin:0;color:#615c70;font-size:14px">${ignore}</p>
+    <div style="border-top:1px solid #ede9f4;margin-top:24px;padding-top:16px;font-size:13px;color:#615c70">
+      Si el botón no funciona, copia este enlace en tu navegador.<br>
+      <a style="color:#5939b5;word-break:break-all" href="${href}">${href}</a>
+    </div>
+  </div>
+</body></html>`
+}
 
 export function resetMailer(config, directory) {
   if (config.SMTP_HOST) {
@@ -23,8 +49,8 @@ export function resetMailer(config, directory) {
     const transport = nodemailer.createTransport({
       host: config.SMTP_HOST,
       port,
-      secure: port === 465,
-      requireTLS: port !== 465,
+      secure: port === 465 || port === 2465,
+      requireTLS: port !== 465 && port !== 2465,
       auth: config.SMTP_USER ? { user: config.SMTP_USER, pass: config.SMTP_PASS } : undefined,
       connectionTimeout: 10_000,
       greetingTimeout: 10_000,
@@ -40,6 +66,7 @@ export function resetMailer(config, directory) {
           to: { address: to },
           subject,
           text: message(url),
+          html: htmlMessage(url),
         }),
     }
   }

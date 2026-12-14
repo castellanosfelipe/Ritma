@@ -1,0 +1,56 @@
+.passkey-manager,
+.passkey-form {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.passkey-info,
+.passkey-notice,
+.passkey-list li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.passkey-info {
+  background: var(--soft);
+  padding: 16px;
+  border-radius: 14px;
+}
+.passkey-info svg {
+  color: var(--primary);
+}
+.passkey-notice {
+  color: var(--green);
+  gap: 8px;
+}
+.passkey-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.passkey-list li {
+  padding: 10px 0;
+}
+.passkey-list li + li {
+  border-top: 1px solid var(--border);
+}
+.passkey-list li > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.passkey-list time {
+  display: block;
+  margin-top: 2px;
+}
+.passkey-list .icon-btn {
+  height: 44px;
+  width: 44px;
+}
+.passkey-list .icon-btn:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+  color: var(--danger);
+}
+.passkey-manager .btn,
+.passkey-form .btn {
+  white-space: normal;
+}

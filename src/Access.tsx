@@ -7,12 +7,14 @@ import {
   Compass,
   Eye,
   EyeOff,
+  Fingerprint,
   LockKeyhole,
   Mail,
   MailCheck,
   UserRound,
 } from 'lucide-react'
 import { api, browserZone, errorText } from './api'
+import { loginWithPasskey, passkeyError, supportsPasskeys } from './passkey'
 import type { Snapshot } from './types'
 import { Brand, Spinner } from './ui'
 import './access.css'
@@ -139,7 +141,7 @@ function AccessField({
 
 export default function Access({ mode, token, message, onSuccess, onDemo }: AccessProps) {
   const [screen, setScreen] = useState(mode)
-  const [busy, setBusy] = useState<'submit' | 'demo' | null>(null)
+  const [busy, setBusy] = useState<'submit' | 'demo' | 'passkey' | null>(null)
   const [problem, setProblem] = useState<Problem | null>(null)
   const [notice, setNotice] = useState(message)
   const [sent, setSent] = useState('')
@@ -231,6 +233,20 @@ export default function Access({ mode, token, message, onSuccess, onDemo }: Acce
     }
   }
 
+  async function passkeyLogin() {
+    if (busy) return
+    setBusy('passkey')
+    setProblem(null)
+    setNotice(undefined)
+    try {
+      onSuccess(await loginWithPasskey())
+    } catch (error) {
+      setProblem({ text: passkeyError(error) })
+    } finally {
+      setBusy(null)
+    }
+  }
+
   const fieldError = (name: Field) => (problem?.field === name ? problem.text : undefined)
   const link = (next: AccessMode, label: ReactNode) => (
     <button className="access-link" disabled={!!busy} type="button" onClick={() => change(next)}>
@@ -267,7 +283,7 @@ export default function Access({ mode, token, message, onSuccess, onDemo }: Acce
                 ) : screen === 'forgot' ? (
                   'Escribe el correo de tu cuenta para recibir un enlace de recuperación.'
                 ) : (
-                  'Elige una nueva contraseña para tu cuenta.'
+                  'Al cambiar la contraseña se cerrarán tus sesiones y se eliminarán tus llaves de acceso. Podrás volver a añadirlas desde el menú de usuario.'
                 ))}
             </p>
             {sent ? (
@@ -360,7 +376,37 @@ export default function Access({ mode, token, message, onSuccess, onDemo }: Acce
                     <div className="access-divider" aria-hidden>
                       o
                     </div>
-                    <button type="button" className="btn btn-secondary" disabled={!!busy} onClick={demo}>
+                    {supportsPasskeys() ? (
+                      <button
+                        type="button"
+                        className="btn btn-secondary access-passkey"
+                        disabled={!!busy}
+                        onClick={passkeyLogin}
+                      >
+                        {busy === 'passkey' ? (
+                          <>
+                            <Spinner />
+                            Confirma en tu dispositivo…
+                          </>
+                        ) : (
+                          <>
+                            <Fingerprint size={21} />
+                            Usar llave de acceso
+                          </>
+                        )}
+                      </button>
+                    ) : (
+                      <p className="small-hint">
+                        Para usar una llave, abre Ritma por HTTPS en un navegador compatible con llaves
+                        de acceso.
+                      </p>
+                    )}
+                    <button
+                      type="button"
+                      className="access-link access-demo"
+                      disabled={!!busy}
+                      onClick={demo}
+                    >
                       {busy === 'demo' ? (
                         <>
                           <Spinner />

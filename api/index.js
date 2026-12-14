@@ -1,4 +1,4 @@
-import { attachDatabasePool } from '@vercel/functions'
+import { attachDatabasePool, waitUntil } from '@vercel/functions'
 import { createApp } from '../server/app.mjs'
 import { resetMailer } from '../server/mail.mjs'
 import { openPostgres } from '../server/postgres.mjs'
@@ -16,7 +16,15 @@ async function start() {
   const mailer = resetMailer({ ...env, NODE_ENV: 'production' })
   const db = await openPostgres(connection)
   attachDatabasePool(db.pool)
-  return createApp({ db, secret, baseUrl: url.origin, mailer, trustProxy: 1, webRoot: false })
+  return createApp({
+    db,
+    secret,
+    baseUrl: url.origin,
+    mailer,
+    defer: waitUntil,
+    trustProxy: 1,
+    webRoot: false,
+  })
 }
 
 // Las solicitudes simultáneas comparten el arranque y el grupo de conexiones.

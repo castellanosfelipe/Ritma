@@ -7,6 +7,7 @@ import { rateLimit } from 'express-rate-limit'
 import { SessionStore, sessionDuration, digest, findUser, snapshot, transaction } from './database.mjs'
 import { email, password, requireValue, text, timezone, PublicError } from './validation.mjs'
 import { createDemo } from './demo.mjs'
+import { passkeyRoutes } from './passkeys.mjs'
 
 const derive = promisify(scrypt)
 const cost = { N: 65_536, r: 8, p: 2, maxmem: 128 * 1024 * 1024 }
@@ -67,7 +68,42 @@ const throttle = (limit) =>
     },
   })
 
-export function authRoutes(router, db, { secret, secure, mailer, baseUrl }) {
+async function sendReset(db, mailer, baseUrl, address) {
+  const account = await db
+    .prepare('SELECT id, epoch FROM users WHERE email = ? AND demo = 0')
+    .get(address)
+  if (!account) return
+  const token = randomBytes(32).toString('base64url')
+  const key = digest(token)
+  const lifetime = 30 * 60 * 1000
+  const reserved = await transaction(
+    db,
+    async (tx) => {
+      // El límite por cuenta se comparte entre las distintas instancias de Vercel.
+      const now = Date.now()
+      const user = await findUser(tx, account.id)
+      if (!user || user.epoch !== account.epoch) return false
+      await tx.prepare('DELETE FROM resets WHERE expires <= ?').run(now)
+      const active = await tx.prepare('SELECT expires FROM resets WHERE owner = ?').all(account.id)
+      if (active.length >= 3 || active.some((row) => Number(row.expires) > now + lifetime - 60_000))
+        return false
+      await tx
+        .prepare('INSERT INTO resets (key, owner, expires) VALUES (?, ?, ?)')
+        .run(key, account.id, now + lifetime)
+      return true
+    },
+    account.id
+  )
+  if (!reserved) return
+  try {
+    await mailer.send(address, baseUrl + '/#reset=' + token)
+  } catch {
+    await db.prepare('DELETE FROM resets WHERE key = ?').run(key)
+    throw new PublicError('No pudimos enviar el correo. Vuelve a intentarlo en unos minutos.', 503)
+  }
+}
+
+export function authRoutes(router, db, { secret, secure, mailer, baseUrl, development, defer }) {
   const auth = configurePassport(db)
   router.use(
     session({
@@ -80,6 +116,7 @@ export function authRoutes(router, db, { secret, secure, mailer, baseUrl }) {
     })
   )
   router.use(auth.initialize(), auth.session())
+  passkeyRoutes(router, db, { baseUrl, development, login, verify, throttle })
 
   router.post('/register', throttle(15), async (req, res) => {
     const address = email(req.body.email)
@@ -125,21 +162,11 @@ export function authRoutes(router, db, { secret, secure, mailer, baseUrl }) {
       'El envío de correo no está configurado. Contacta con quien administra Ritma.',
       503
     )
-    const account = await db.prepare('SELECT id FROM users WHERE email = ? AND demo = 0').get(address)
-    if (account) {
-      const token = randomBytes(32).toString('base64url')
-      const key = digest(token)
-      await db.prepare('DELETE FROM resets WHERE expires <= ?').run(Date.now())
-      await db
-        .prepare('INSERT INTO resets (key, owner, expires) VALUES (?, ?, ?)')
-        .run(key, account.id, Date.now() + 30 * 60 * 1000)
-      try {
-        await mailer.send(address, baseUrl + '/?reset=' + token)
-      } catch {
-        await db.prepare('DELETE FROM resets WHERE key = ?').run(key)
-        throw new PublicError('No pudimos enviar el correo. Vuelve a intentarlo en unos minutos.', 503)
-      }
-    }
+    // En producción la respuesta no espera al SMTP ni revela si existe la cuenta.
+    const delivery = sendReset(db, mailer, baseUrl, address)
+    if (defer)
+      defer(delivery.catch(() => console.error('No se pudo entregar el correo de recuperación.')))
+    else await delivery
     const message = mailer.local
       ? 'Si existe esa cuenta, el enlace está en la carpeta «correos» de los datos locales de Ritma. Caduca en 30 minutos. El envío por correo todavía no está configurado.'
       : 'Si hay una cuenta con ese correo, recibirás un enlace válido durante 30 minutos.'
@@ -165,6 +192,7 @@ export function authRoutes(router, db, { secret, secure, mailer, baseUrl }) {
           .prepare('UPDATE users SET hash = ?, epoch = epoch + 1 WHERE id = ?')
           .run(hash, request.owner)
         await tx.prepare('DELETE FROM resets WHERE owner = ?').run(request.owner)
+        await tx.prepare('DELETE FROM passkeys WHERE owner = ?').run(request.owner)
         await tx.prepare('DELETE FROM sessions WHERE owner = ?').run(request.owner)
       },
       request.owner

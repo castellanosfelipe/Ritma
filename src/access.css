@@ -224,6 +224,18 @@
   margin-top: 5px;
 }
 
+.access-body .access-passkey {
+  color: var(--primary);
+  border-color: color-mix(in srgb, var(--primary) 28%, var(--border));
+}
+
+.access-body .access-demo {
+  display: flex;
+  margin: 12px auto -8px;
+  min-height: 42px;
+  font-size: 14px;
+}
+
 .access-divider {
   display: flex;
   align-items: center;

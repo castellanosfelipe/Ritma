@@ -23,6 +23,19 @@ const schema = `
     key TEXT PRIMARY KEY, owner TEXT REFERENCES users(id) ON DELETE CASCADE NOT NULL,
     expires BIGINT NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS passkeys (
+    id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    credential_id TEXT UNIQUE NOT NULL, public_key TEXT NOT NULL, counter BIGINT NOT NULL,
+    device_type TEXT NOT NULL, name TEXT NOT NULL, created_at TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS passkeys_owner ON passkeys(owner);
+  CREATE TABLE IF NOT EXISTS passkey_challenges (
+    session_key TEXT NOT NULL REFERENCES sessions(key) ON DELETE CASCADE,
+    purpose TEXT NOT NULL, origin TEXT NOT NULL, challenge TEXT NOT NULL, expires BIGINT NOT NULL,
+    owner TEXT REFERENCES users(id) ON DELETE CASCADE, epoch INTEGER, name TEXT,
+    PRIMARY KEY(session_key, purpose)
+  );
+  CREATE INDEX IF NOT EXISTS passkey_challenges_expiry ON passkey_challenges(expires);
   CREATE TABLE IF NOT EXISTS habits (
     owner TEXT REFERENCES users(id) ON DELETE CASCADE NOT NULL, id TEXT NOT NULL,
     body TEXT NOT NULL CHECK(json_typeof(body::json) = 'object'), PRIMARY KEY(owner, id),
@@ -47,7 +60,8 @@ const schema = `
   BEGIN
     FOR target IN
       SELECT oid FROM pg_class WHERE relnamespace = current_schema()::regnamespace
-        AND relname IN ('users', 'sessions', 'resets', 'habits', 'entries', 'timers')
+        AND relname IN ('users', 'sessions', 'resets', 'passkeys', 'passkey_challenges',
+          'habits', 'entries', 'timers')
         AND NOT relrowsecurity
     LOOP
       EXECUTE format('ALTER TABLE %s ENABLE ROW LEVEL SECURITY', target);

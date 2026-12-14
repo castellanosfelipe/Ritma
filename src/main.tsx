@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ChevronsUpDown,
   CircleAlert,
+  Fingerprint,
   LayoutGrid,
   LogIn,
   LogOut,
@@ -25,6 +26,7 @@ import './responsive.css'
 import { Overview, Library, type ListActions } from './Overview'
 import { Confirm, EntryForm, HabitForm, ProfileForm, habitInput } from './Forms'
 import Access, { type AccessMode } from './Access'
+import { PasskeyManager } from './Passkeys'
 import { Brand, DigitalTime, Popover, Spinner, dateLabel, formatValue } from './ui'
 import { api, ApiError, browserZone, errorText } from './api'
 import { localDate } from './stats'
@@ -42,8 +44,15 @@ type Dialog =
   | { type: 'remove'; habit: Habit; entry: Entry }
   | { type: 'status'; habit: Habit; status: Plan['status'] }
   | { type: 'profile' }
+  | { type: 'passkeys' }
 
-const resetToken = new URL(location.href).searchParams.get('reset') || undefined
+// El fragmento nunca se envía al servidor al abrir el enlace. Acepta también
+// enlaces antiguos y limpia la barra de direcciones antes de mostrar el formulario.
+const resetToken =
+  new URLSearchParams(location.hash.slice(1)).get('reset') ||
+  new URL(location.href).searchParams.get('reset') ||
+  undefined
+if (resetToken) history.replaceState(null, '', location.pathname)
 const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('ritma-session') : null
 const sessionMarker = 'ritma-access'
 const expired = 'Tu sesión terminó. Vuelve a iniciar sesión para ver tus hábitos.'
@@ -314,6 +323,12 @@ function App() {
           <UserRound size={16} />
           Mi perfil
         </button>
+        {!user.demo && (
+          <button onClick={() => open({ type: 'passkeys' })}>
+            <Fingerprint size={16} />
+            Llaves de acceso
+          </button>
+        )}
         {mobile && (
           <button onClick={toggleTheme} disabled={changing}>
             {dark ? <Sun size={16} /> : <Moon size={16} />}Modo {dark ? 'claro' : 'oscuro'}
@@ -389,6 +404,10 @@ function App() {
               <button className="btn" onClick={() => toAccess('register')}>
                 Crear mi cuenta
               </button>
+              <button className="text-action" onClick={() => toAccess('login')}>
+                <LogIn size={15} />
+                Iniciar sesión
+              </button>
             </div>
           )}
           <button
@@ -450,6 +469,9 @@ function App() {
         )}
       </main>
       {dialog?.type === 'profile' && <ProfileForm {...f} />}
+      {dialog?.type === 'passkeys' && !user.demo && (
+        <PasskeyManager user={user} close={f.close} expired={() => toAccess('login', expired)} />
+      )}
       {dialog?.type === 'habit' && <HabitForm {...f} habit={dialog.habit} />}
       {dialog?.type === 'entry' && (
         <EntryForm {...f} habit={dialog.habit} entry={dialog.entry} manual={dialog.manual} />

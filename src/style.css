@@ -450,6 +450,12 @@ textarea {
 .demo-note .btn:hover {
   background: var(--soft);
 }
+.demo-note .text-action {
+  width: 100%;
+  margin: 7px 0 -7px;
+  min-height: 32px;
+  font-size: 13px;
+}
 .theme-control {
   width: 100%;
   font-size: 14px;

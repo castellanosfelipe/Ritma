@@ -208,7 +208,9 @@ export function Modal({
   useEffect(() => {
     const d = ref.current!
     d.showModal()
-    d.querySelector<HTMLInputElement>('input:not(:disabled)')?.focus({ preventScroll: true })
+    d.querySelector<HTMLInputElement>('input:not(:disabled, [type="hidden"])')?.focus({
+      preventScroll: true,
+    })
     const old = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {

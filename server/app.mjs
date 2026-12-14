@@ -13,6 +13,7 @@ export function createApp({
   secret,
   baseUrl,
   mailer,
+  defer,
   trustProxy = false,
   development = false,
   webRoot = dist,
@@ -57,7 +58,7 @@ export function createApp({
     requireValue(!Array.isArray(req.body), 'Revisa los campos enviados.')
     next()
   })
-  authRoutes(api, db, { secret, secure, mailer, baseUrl })
+  authRoutes(api, db, { secret, secure, mailer, baseUrl, development, defer })
   dataRoutes(api, db)
   api.use((req, res) => res.status(404).json({ error: 'No encontramos esta acción.' }))
   app.use('/api', api)

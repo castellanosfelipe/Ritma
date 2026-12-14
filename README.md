@@ -6,7 +6,17 @@
 
 Registra hábitos por tiempo o cantidad, revisa tu historial y compara períodos desde el navegador. Puedes empezar con la demostración sin instalar nada. Para guardar tus propios hábitos y consultarlos desde otros dispositivos, selecciona **Crear mi cuenta**. En el celular, abre primero **Modo demo**.
 
-La recuperación de contraseña por correo todavía no está disponible en la aplicación pública. Guarda tu contraseña en un lugar seguro.
+## Entrar a tu cuenta
+
+Desde la demostración, pulsa **Iniciar sesión**. En el celular, toca primero el avatar para abrir el menú de usuario. Puedes seguir usando tu correo y contraseña o configurar una llave de acceso (passkey).
+
+1. Inicia sesión con tu contraseña en [ritma.felipepena.co](https://ritma.felipepena.co/). Abre el menú de tu perfil y selecciona **Llaves de acceso**.
+2. Pulsa **Añadir llave de acceso**, escribe un nombre que te ayude a reconocerla y confirma tu contraseña. Pulsa **Crear llave** y sigue las instrucciones de tu dispositivo para guardarla.
+3. La próxima vez pulsa **Usar llave de acceso**. Confirma con el método que te ofrezca tu dispositivo, como la huella, el rostro o el PIN.
+
+Puedes gestionar hasta diez llaves. Para retirar una, abre **Llaves de acceso**, pulsa la papelera y confirma con tu contraseña. La llave deja de funcionar en Ritma, aunque aún aparezca en tu gestor de contraseñas.
+
+Si olvidaste la contraseña, selecciona **¿Olvidaste tu contraseña?** en el formulario de acceso. Escribe el correo de tu cuenta y abre el mensaje de Ritma. El enlace caduca a los 30 minutos y funciona una sola vez. Al cambiar la contraseña se cierran las sesiones anteriores y se anulan las llaves de acceso. Puedes registrarlas de nuevo después de iniciar sesión.
 
 ## Videotutoriales
 
@@ -63,15 +73,21 @@ Al usar `npm start`, Ritma guarda los datos en SQLite fuera del directorio web, 
 
 Passport Local valida el acceso. Las contraseñas se derivan con scrypt y una sal aleatoria. Las sesiones se guardan en la base de datos durante 30 días y se identifican mediante una cookie HttpOnly. Cada operación toma el propietario de la sesión validada. El cronómetro se consume en la misma transacción que el registro y las solicitudes repetidas conservan su identificador.
 
-### Correo electrónico
+### Llaves de acceso y correo electrónico
 
-Copia `.env.example` como `.env`. Configura `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` y `APP_URL` con los valores del proveedor y la URL de acceso. Reinicia el servidor. El puerto 465 usa TLS directo y otros puertos requieren STARTTLS.
+Ritma usa WebAuthn mediante SimpleWebAuthn. El servidor guarda la clave pública y comprueba el origen, la firma y un desafío de un solo uso. Las llaves se registran en el dominio de `APP_URL`. Para probarlas en desarrollo, abre [localhost](http://localhost:4173/) en un navegador compatible.
+
+La aplicación pública envía los enlaces desde `ritma@felipepena.co` mediante [SMTP de Resend](https://resend.com/docs/send-with-smtp). La clave tiene permiso de envío para el dominio verificado y se guarda como secreto en Vercel. Los enlaces llevan el código en el fragmento de la URL. La base de datos guarda únicamente su resumen criptográfico. Ritma limita las solicitudes a un envío por minuto y hasta tres enlaces activos por cuenta.
+
+Para configurar tu propia instancia local, copia `.env.example` como `.env`. Configura `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` y `APP_URL` con los valores del proveedor y la URL de acceso. Reinicia el servidor. Los puertos 465 y 2465 usan TLS directo. Los demás requieren STARTTLS.
 
 En desarrollo, sin SMTP, los mensajes de prueba quedan en la subcarpeta privada `correos` del directorio de datos. Abre el archivo de texto más reciente para probar el enlace. Tiene una vigencia de 30 minutos, se usa una vez e invalida las sesiones previas al guardar la nueva contraseña. En producción el buzón de prueba está deshabilitado.
 
 ### Publicación en Vercel y Neon
 
 Vercel sirve la interfaz de React compilada con Vite. Las solicitudes a `/api` llegan a [la función de Express](api/index.js), que crea las tablas en el primer arranque y reutiliza las conexiones a PostgreSQL. GitHub Pages aloja el reproductor de tutoriales.
+
+La instancia pública utiliza Vercel Hobby, Neon Free y [Resend Free](https://resend.com/pricing). La cuota de correo de la cuenta es de 100 mensajes al día y 3.000 al mes. Si se agota, los nuevos envíos de recuperación tendrán que esperar a que se renueve la cuota. Las llaves de acceso y el inicio de sesión con contraseña funcionan sin enviar correos.
 
 Para publicar una instancia propia desde un proyecto de Vercel con el ajuste Vite, sigue estos pasos.
 
@@ -92,6 +108,7 @@ Tras instalar dependencias, mantén `npm start` en una terminal y ejecuta `npm r
 | --- | --- |
 | `npm test` | Pruebas de cálculo e integración con cuentas y bases temporales independientes |
 | `node --test tests/postgres.test.mjs` | Verifica dos instancias simultáneas si `RITMA_TEST_DATABASE_URL` apunta a una base PostgreSQL de pruebas |
+| `node --test tests/passkeys.test.mjs` | Prueba el registro, acceso, revocación y recuperación con un autenticador virtual y claves temporales |
 | `npm run build` | Validación de tipos y compilación de la interfaz |
 | `npm run format` | Formateo del código con Prettier |
 

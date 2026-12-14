@@ -234,7 +234,8 @@ test('Enlace privado de recuperación de uso único, expiración y cierre de ses
     const message = readFileSync(join(mailbox, file), 'utf8')
     const link = message.split('\n').find((line) => line.startsWith('http'))
     assert.equal(new URL(link).origin, 'http://127.0.0.1:4173')
-    return new URL(link).searchParams.get('reset')
+    assert.equal(new URL(link).search, '')
+    return new URLSearchParams(new URL(link).hash.slice(1)).get('reset')
   }
   const password = randomUUID()
   const expired = await requestReset()
@@ -306,10 +307,56 @@ test('El correo de recuperación se genera en español con transporte SMTP cifra
   })
   const mailer = resetMailer({ SMTP_HOST: 'smtp.example.invalid', SMTP_FROM: 'ritma@example.invalid' })
   const recipient = 'nora@example.invalid'
-  const message = await mailer.send(recipient, 'https://example.invalid/?reset=ejemplo')
+  const message = await mailer.send(recipient, 'https://example.invalid/#reset=ejemplo')
   assert.equal(mailer.local, false)
   assert.deepEqual(message.envelope.to, [recipient])
   const body = message.message.toString('utf8')
   assert.match(body, /30 minutos/)
-  assert.match(body, /example\.invalid\/\?reset=3Dejemplo/)
+  assert.match(body, /example\.invalid\/#reset=3Dejemplo/)
+  assert.match(body, /Content-Type: text\/html/i)
+  assert.match(body, /Content-Type: text\/plain/i)
+})
+
+test('La recuperación en segundo plano responde igual y evita envíos duplicados entre solicitudes', async (t) => {
+  const { db, api } = fixture(t)
+  const input = account()
+  await api.post('/api/register').send(input).expect(200)
+  const queue = []
+  const delivered = []
+  const app = createApp({
+    db,
+    secret: randomUUID(),
+    baseUrl: 'https://ritma.example.invalid',
+    mailer: { local: false, send: async (to, link) => delivered.push({ to, link }) },
+    defer: (work) => queue.push(work),
+  })
+  const send = (address) => request(app).post('/api/forgot').send({ email: address }).expect(200)
+  const replies = await Promise.all([send(input.email), send(input.email), send(account().email)])
+  assert.deepEqual(replies[0].body, replies[1].body)
+  assert.deepEqual(replies[0].body, replies[2].body)
+  assert.equal(queue.length, 3)
+  await Promise.all(queue)
+  assert.equal(delivered.length, 1)
+  assert.equal(delivered[0].to, input.email)
+  assert.match(delivered[0].link, /^https:\/\/ritma\.example\.invalid\/#reset=[\w-]{43}$/)
+  assert.equal(db.prepare('SELECT key FROM resets').all().length, 1)
+})
+
+test('Un fallo SMTP descarta el enlace y permite volver a solicitarlo', async (t) => {
+  const { db, api } = fixture(t)
+  const input = account()
+  await api.post('/api/register').send(input).expect(200)
+  const mailer = {
+    local: false,
+    send: async () => {
+      throw new Error('Fallo SMTP simulado')
+    },
+  }
+  const app = createApp({ db, secret: randomUUID(), baseUrl: 'https://ritma.example.invalid', mailer })
+  const send = () => request(app).post('/api/forgot').send({ email: input.email })
+  await send().expect(503)
+  assert.equal(db.prepare('SELECT key FROM resets').all().length, 0)
+  mailer.send = async () => {}
+  await send().expect(200)
+  assert.equal(db.prepare('SELECT key FROM resets').all().length, 1)
 })

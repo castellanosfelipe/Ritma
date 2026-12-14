@@ -27,6 +27,19 @@ export function openDatabase(filename) {
       key TEXT PRIMARY KEY, owner TEXT REFERENCES users(id) ON DELETE CASCADE NOT NULL,
       expires INTEGER NOT NULL
     ) STRICT;
+    CREATE TABLE IF NOT EXISTS passkeys (
+      id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      credential_id TEXT UNIQUE NOT NULL, public_key TEXT NOT NULL, counter INTEGER NOT NULL,
+      device_type TEXT NOT NULL, name TEXT NOT NULL, created_at TEXT NOT NULL
+    ) STRICT;
+    CREATE INDEX IF NOT EXISTS passkeys_owner ON passkeys(owner);
+    CREATE TABLE IF NOT EXISTS passkey_challenges (
+      session_key TEXT NOT NULL REFERENCES sessions(key) ON DELETE CASCADE,
+      purpose TEXT NOT NULL, origin TEXT NOT NULL, challenge TEXT NOT NULL, expires INTEGER NOT NULL,
+      owner TEXT REFERENCES users(id) ON DELETE CASCADE, epoch INTEGER, name TEXT,
+      PRIMARY KEY(session_key, purpose)
+    ) STRICT;
+    CREATE INDEX IF NOT EXISTS passkey_challenges_expiry ON passkey_challenges(expires);
 
     -- The schedule versions live together with the habit they belong to.
     CREATE TABLE IF NOT EXISTS habits (
