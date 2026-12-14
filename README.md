@@ -4,6 +4,20 @@
 
 Aplicación web en español para registrar hábitos por tiempo o cantidad, revisar el historial y comparar períodos. Funciona con React, TypeScript, Vite, Express y SQLite. Los gráficos se calculan a partir de los registros de la cuenta activa.
 
+## Videotutoriales
+
+Aprende a usar Ritma en cinco minutos. Elige una portada o un título para abrir o descargar el MP4. Los videos tienen narración en español y usan datos de ejemplo.
+
+| Video | Paso a paso |
+| :---: | :--- |
+| [<img src="public/tutoriales/01-primer-habito.webp" width="240" alt="Abrir el tutorial 1 de Ritma">](https://raw.githubusercontent.com/castellanosfelipe/Ritma/main/public/tutoriales/01-primer-habito.mp4) | **[Tu primer hábito](https://raw.githubusercontent.com/castellanosfelipe/Ritma/main/public/tutoriales/01-primer-habito.mp4)** · 0:56<br>Crea una cuenta y programa 30 minutos de lectura de lunes a viernes.<br>[Subtítulos en español](public/tutoriales/01-primer-habito.vtt) |
+| [<img src="public/tutoriales/02-registrar-tiempo.webp" width="240" alt="Abrir el tutorial 2 de Ritma">](https://raw.githubusercontent.com/castellanosfelipe/Ritma/main/public/tutoriales/02-registrar-tiempo.mp4) | **[Tiempo de lectura](https://raw.githubusercontent.com/castellanosfelipe/Ritma/main/public/tutoriales/02-registrar-tiempo.mp4)** · 1:02<br>Combina el registro manual con el cronómetro. Pausa, continúa y guarda una sesión con una nota.<br>[Subtítulos en español](public/tutoriales/02-registrar-tiempo.vtt) |
+| [<img src="public/tutoriales/03-meta-semanal.webp" width="240" alt="Abrir el tutorial 3 de Ritma">](https://raw.githubusercontent.com/castellanosfelipe/Ritma/main/public/tutoriales/03-meta-semanal.mp4) | **[Metas por cantidad](https://raw.githubusercontent.com/castellanosfelipe/Ritma/main/public/tutoriales/03-meta-semanal.mp4)** · 1:01<br>Configura una meta semanal de tres paseos y registra las salidas con los botones rápidos.<br>[Subtítulos en español](public/tutoriales/03-meta-semanal.vtt) |
+| [<img src="public/tutoriales/04-estadisticas-historial.webp" width="240" alt="Abrir el tutorial 4 de Ritma">](https://raw.githubusercontent.com/castellanosfelipe/Ritma/main/public/tutoriales/04-estadisticas-historial.mp4) | **[Progreso e historial](https://raw.githubusercontent.com/castellanosfelipe/Ritma/main/public/tutoriales/04-estadisticas-historial.mp4)** · 1:08<br>Compara dos períodos, cambia el gráfico y usa el calendario para corregir un registro.<br>[Subtítulos en español](public/tutoriales/04-estadisticas-historial.vtt) |
+| [<img src="public/tutoriales/05-gestionar-habitos.webp" width="240" alt="Abrir el tutorial 5 de Ritma">](https://raw.githubusercontent.com/castellanosfelipe/Ritma/main/public/tutoriales/05-gestionar-habitos.mp4) | **[Organiza tus hábitos](https://raw.githubusercontent.com/castellanosfelipe/Ritma/main/public/tutoriales/05-gestionar-habitos.mp4)** · 0:58<br>Ajusta una meta, pausa un hábito y aprende a reanudarlo o archivarlo sin perder su historial.<br>[Subtítulos en español](public/tutoriales/05-gestionar-habitos.vtt) |
+
+Con [Ritma en marcha](#ejecutar-en-local), abre el [reproductor de tutoriales](http://127.0.0.1:4173/tutoriales/index.html#01) para activar los subtítulos, descargar los videos o saltar a un paso desde la transcripción.
+
 ## Ejecutar en local
 
 Necesitas Node.js 24 o posterior y npm. Desde la carpeta del proyecto, ejecuta en orden

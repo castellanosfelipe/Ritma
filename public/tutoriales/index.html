@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#7046df" />
+    <meta
+      name="description"
+      content="Aprende a crear hábitos, registrar actividades y leer tus estadísticas en cinco videotutoriales de Ritma."
+    />
+    <title>Tutoriales · Ritma</title>
+    <link rel="icon" href="../ritma.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="tutoriales.css" />
+    <script defer src="tutoriales.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand"><img src="../ritma.svg" alt="" width="38" height="38" />Ritma</div>
+        <a href="/" class="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7" /></svg>
+          Volver a Ritma
+        </a>
+      </div>
+    </header>
+    <main class="wrap">
+      <section aria-labelledby="title">
+        <p id="position"></p>
+        <h1 id="title" tabindex="-1">Tutoriales de Ritma</h1>
+        <video controls playsinline preload="metadata" aria-labelledby="title"></video>
+        <p id="error" role="alert" hidden>
+          El video no se pudo reproducir. Intenta descargarlo para verlo en tu dispositivo.
+        </p>
+        <div class="actions">
+          <a id="download" class="button" download>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />
+            </svg>
+            Descargar MP4
+          </a>
+          <a id="next" class="button primary">
+            Siguiente
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
+          </a>
+        </div>
+        <details>
+          <summary>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 5h18M3 10h13M3 15h18M3 20h10" />
+            </svg>
+            Transcripción
+            <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </summary>
+          <p id="status" role="status"></p>
+          <ol id="transcript" aria-label="Texto del video por tiempo"></ol>
+          <a id="captions" class="button" download>Descargar subtítulos en español (.vtt)</a>
+        </details>
+      </section>
+      <nav aria-labelledby="chapters">
+        <h2 id="chapters">Tutoriales</h2>
+        <ol id="playlist">
+          <li>
+            <a href="#01" data-file="01-primer-habito">
+              <span class="number">01</span>
+              <span><strong>Tu primer hábito</strong>Crea una cuenta y programa tu lectura.</span>
+            </a>
+          </li>
+          <li>
+            <a href="#02" data-file="02-registrar-tiempo">
+              <span class="number">02</span>
+              <span><strong>Tiempo de lectura</strong>Usa el registro manual y el cronómetro.</span>
+            </a>
+          </li>
+          <li>
+            <a href="#03" data-file="03-meta-semanal">
+              <span class="number">03</span>
+              <span><strong>Metas por cantidad</strong>Programa tres paseos por semana.</span>
+            </a>
+          </li>
+          <li>
+            <a href="#04" data-file="04-estadisticas-historial">
+              <span class="number">04</span>
+              <span><strong>Progreso e historial</strong>Lee los gráficos y corrige un registro.</span>
+            </a>
+          </li>
+          <li>
+            <a href="#05" data-file="05-gestionar-habitos">
+              <span class="number">05</span>
+              <span
+                ><strong>Organiza tus hábitos</strong>Edita, pausa y archiva sin perder el
+                historial.</span
+              >
+            </a>
+          </li>
+        </ol>
+      </nav>
+    </main>
+  </body>
+</html>
