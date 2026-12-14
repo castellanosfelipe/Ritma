@@ -1,0 +1,172 @@
+import { promisify } from 'node:util'
+import { randomUUID, randomBytes, timingSafeEqual, scrypt } from 'node:crypto'
+import passport from 'passport'
+import { Strategy as LocalStrategy } from 'passport-local'
+import session from 'express-session'
+import { rateLimit } from 'express-rate-limit'
+import { SessionStore, sessionDuration, digest, findUser, snapshot, transaction } from './database.mjs'
+import { email, password, requireValue, text, timezone, PublicError } from './validation.mjs'
+import { createDemo } from './demo.mjs'
+
+const derive = promisify(scrypt)
+const cost = { N: 65_536, r: 8, p: 2, maxmem: 128 * 1024 * 1024 }
+const cookieName = 'ritma.sid'
+const invalidLogin = 'Revisa tu correo y tu contraseña.'
+const invalidToken = 'El enlace ya no es válido. Solicita uno nuevo para cambiar tu contraseña.'
+
+async function hashPassword(value) {
+  const salt = randomBytes(16).toString('hex')
+  const key = await derive(value, salt, 64, cost)
+  return 'scrypt-v1$' + salt + '$' + key.toString('hex')
+}
+
+async function verify(value, hash) {
+  const [, salt, encoded] = hash?.split('$') ?? []
+  const result = await derive(value, salt ?? '0'.repeat(32), 64, cost)
+  const matches = timingSafeEqual(result, Buffer.from(encoded ?? '0'.repeat(128), 'hex'))
+  return Boolean(hash && matches)
+}
+
+function configurePassport(db) {
+  const auth = new passport.Passport()
+  auth.serializeUser((user, done) => done(null, { id: user.id, epoch: user.epoch }))
+  auth.deserializeUser(({ id, epoch }, done) => {
+    const user = findUser(db, id)
+    done(null, user && user.epoch === epoch ? user : false)
+  })
+  auth.use(
+    new LocalStrategy({ usernameField: 'email' }, (address, value, done) => {
+      const row = db
+        .prepare('SELECT id, hash, epoch FROM users WHERE email = ? AND demo = 0')
+        .get(address)
+      verify(value, row?.hash).then((matches) => {
+        const user = matches && findUser(db, row.id)
+        // A reset in another tab could have invalidated credentials during scrypt.
+        done(null, user && row.epoch === user.epoch ? user : false)
+      }, done)
+    })
+  )
+  return auth
+}
+
+async function login(req, res, db, user) {
+  await promisify(req.logIn.bind(req))(user)
+  res.json(snapshot(db, user.id))
+}
+
+const throttle = (limit) =>
+  rateLimit({
+    limit,
+    windowMs: 15 * 60 * 1000,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+      error: 'Has hecho varios intentos seguidos. Espera unos minutos para volver a intentarlo.',
+    },
+  })
+
+export function authRoutes(router, db, { secret, secure, mailer, baseUrl }) {
+  const auth = configurePassport(db)
+  router.use(
+    session({
+      name: cookieName,
+      secret,
+      store: new SessionStore(db),
+      resave: false,
+      saveUninitialized: false,
+      cookie: { httpOnly: true, sameSite: 'lax', secure, maxAge: sessionDuration, path: '/' },
+    })
+  )
+  router.use(auth.initialize(), auth.session())
+
+  router.post('/register', throttle(15), async (req, res) => {
+    const address = email(req.body.email)
+    const name = text(req.body.name, 'tu nombre', 80)
+    const zone = timezone(req.body.timezone)
+    const key = await hashPassword(password(req.body.password))
+    const id = randomUUID()
+    const result = db
+      .prepare(
+        `INSERT INTO users (id, email, name, hash, timezone)
+      VALUES (?, ?, ?, ?, ?) ON CONFLICT(email) DO NOTHING`
+      )
+      .run(id, address, name, key, zone)
+    requireValue(
+      result.changes,
+      'Ese correo ya tiene cuenta. Inicia sesión o recupera tu contraseña.',
+      409
+    )
+    await login(req, res, db, findUser(db, id))
+  })
+
+  router.post('/login', throttle(30), (req, res, next) => {
+    req.body.email = email(req.body.email)
+    password(req.body.password)
+    auth.authenticate('local', (error, user) => {
+      if (error) return next(error)
+      if (!user) return next(new PublicError(invalidLogin, 401))
+      login(req, res, db, user).catch(next)
+    })(req, res, next)
+  })
+
+  router.post('/demo', throttle(30), async (req, res) => {
+    if (req.user) return res.json(snapshot(db, req.user.id))
+    await login(req, res, db, createDemo(db, timezone(req.body.timezone)))
+  })
+
+  router.post('/logout', async (req, res) => {
+    await promisify(req.session.destroy.bind(req.session))()
+    res.clearCookie(cookieName, { path: '/', httpOnly: true, sameSite: 'lax', secure })
+    res.json({ message: 'Sesión cerrada.' })
+  })
+
+  router.post('/forgot', throttle(8), async (req, res) => {
+    const address = email(req.body.email)
+    requireValue(
+      mailer,
+      'El envío de correo no está configurado. Contacta con quien administra Ritma.',
+      503
+    )
+    const account = db.prepare('SELECT id FROM users WHERE email = ? AND demo = 0').get(address)
+    if (account) {
+      const token = randomBytes(32).toString('base64url')
+      const key = digest(token)
+      db.prepare('DELETE FROM resets WHERE expires <= ?').run(Date.now())
+      db.prepare('INSERT INTO resets (key, owner, expires) VALUES (?, ?, ?)').run(
+        key,
+        account.id,
+        Date.now() + 30 * 60 * 1000
+      )
+      try {
+        await mailer.send(address, baseUrl + '/?reset=' + token)
+      } catch {
+        db.prepare('DELETE FROM resets WHERE key = ?').run(key)
+        throw new PublicError('No pudimos enviar el correo. Vuelve a intentarlo en unos minutos.', 503)
+      }
+    }
+    const message = mailer.local
+      ? 'Si existe esa cuenta, el enlace está en la carpeta «correos» de los datos locales de Ritma. Caduca en 30 minutos. El envío por correo todavía no está configurado.'
+      : 'Si hay una cuenta con ese correo, recibirás un enlace válido durante 30 minutos.'
+    res.json({ message, local: mailer.local })
+  })
+
+  router.post('/reset', throttle(12), async (req, res) => {
+    const key = digest(text(req.body.token, 'el enlace de recuperación', 128))
+    const request = db
+      .prepare('SELECT owner FROM resets WHERE key = ? AND expires > ?')
+      .get(key, Date.now())
+    requireValue(request, invalidToken)
+    const hash = await hashPassword(password(req.body.password))
+    transaction(db, () => {
+      // Only one concurrent request can consume a valid token.
+      const consumed = db
+        .prepare('DELETE FROM resets WHERE key = ? AND expires > ?')
+        .run(key, Date.now())
+      requireValue(consumed.changes, invalidToken)
+      db.prepare('UPDATE users SET hash = ?, epoch = epoch + 1 WHERE id = ?').run(hash, request.owner)
+      db.prepare('DELETE FROM resets WHERE owner = ?').run(request.owner)
+      db.prepare('DELETE FROM sessions WHERE owner = ?').run(request.owner)
+    })
+    res.json({ message: 'Contraseña actualizada. Inicia sesión con tu nueva contraseña.' })
+  })
+}

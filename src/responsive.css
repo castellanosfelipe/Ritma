@@ -1,0 +1,632 @@
+@media (min-width: 1550px) {
+  .habit-row {
+    padding-block: 21px;
+  }
+  .hero {
+    min-height: 198px;
+  }
+  .habit-list {
+    gap: 15px;
+  }
+  .today-aside {
+    gap: 25px;
+  }
+}
+@media (min-width: 1261px) and (max-width: 1340px) {
+  .profile-button {
+    gap: 7px;
+    padding-inline: 2px;
+  }
+  .profile-text {
+    font-size: 13px;
+  }
+}
+@media (max-width: 1260px) {
+  :root {
+    --side: 218px;
+    --pad: 30px;
+  }
+  .sidebar {
+    padding-inline: 16px;
+  }
+  .sidebar .profile-button {
+    gap: 8px;
+  }
+  .demo-note {
+    padding: 15px;
+  }
+  .hero h2 {
+    font-size: 22px;
+  }
+  .today-grid {
+    gap: 19px;
+    grid-template-columns: minmax(0, 1.7fr) minmax(290px, 1fr);
+  }
+  .row-main {
+    gap: 13px;
+  }
+  .habit-row {
+    padding: 17px 10px 17px 16px;
+    gap: 12px;
+  }
+  .row-controls {
+    gap: 2px;
+  }
+  .state-label {
+    font-size: 11.5px;
+    padding: 4px 7px;
+  }
+  .row-value {
+    font-size: 13px;
+  }
+  .time-content {
+    gap: 14px;
+  }
+  .time-legend button {
+    gap: 6px;
+    font-size: 12px;
+  }
+  .time-ring {
+    width: 87px;
+    padding: 9px;
+  }
+  .time-legend b {
+    font-size: 11.5px;
+  }
+  .aside-card {
+    padding: 19px;
+  }
+}
+@media (min-width: 1001px) and (max-width: 1110px) {
+  :root {
+    --side: 200px;
+    --pad: 24px;
+  }
+  .sidebar {
+    padding-inline: 12px;
+  }
+  .sidebar .profile-button {
+    gap: 7px;
+  }
+  .profile-button .avatar {
+    width: 34px;
+    height: 34px;
+  }
+  .profile-text {
+    font-size: 12.5px;
+  }
+  .theme-control {
+    font-size: 13px;
+    gap: 7px;
+  }
+  .today-grid {
+    grid-template-columns: minmax(0, 1.65fr) 272px;
+    gap: 16px;
+  }
+  .row-main .habit-icon {
+    height: 43px !important;
+    width: 43px !important;
+  }
+  .row-main {
+    gap: 10px;
+  }
+  .habit-row {
+    gap: 10px;
+    padding-inline: 12px 8px;
+  }
+  .time-content {
+    gap: 11px;
+  }
+  .time-ring {
+    width: 78px;
+  }
+  .hero {
+    background-size: 66% 100%;
+    background-position: 110% 50%;
+  }
+  .hero:before {
+    background: linear-gradient(90deg, #ece7ff 40%, #ece7ffab 55%, transparent 72%);
+  }
+}
+@media (max-width: 1000px) {
+  :root {
+    --side: 0px;
+    --pad: clamp(20px, 3.5vw, 38px);
+  }
+  .sidebar {
+    display: none;
+  }
+  .mobile-top,
+  .mobile-nav {
+    display: flex;
+    align-items: center;
+    background: var(--card);
+  }
+  .mobile-top {
+    border-bottom: 1px solid var(--border);
+    padding: 12px var(--pad);
+    gap: 12px;
+    position: relative;
+    z-index: 35;
+  }
+  .mobile-top .brand {
+    font-size: 25px;
+    gap: 8px;
+    margin-right: auto;
+  }
+  .brand img {
+    width: 32px;
+    height: 32px;
+  }
+  .mobile-top .avatar {
+    width: 34px;
+    height: 34px;
+    font-size: 12px;
+  }
+  .mobile-top .profile-button {
+    gap: 4px;
+    padding: 2px 0;
+  }
+  .demo-chip {
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 650;
+    border-radius: 14px;
+    background: var(--soft);
+    padding: 6px 10px;
+  }
+  .mobile-nav {
+    position: fixed;
+    z-index: 30;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    border-top: 1px solid var(--border);
+    padding: 6px 10px max(6px, env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 30px #3f34600a;
+  }
+  .mobile-nav nav {
+    display: flex;
+    width: 100%;
+    max-width: 650px;
+    margin: auto;
+    gap: 6px;
+  }
+  .mobile-nav nav a {
+    flex: 1;
+    flex-direction: column;
+    gap: 3px;
+    padding: 5px 2px;
+    justify-content: center;
+    font-size: 12px;
+  }
+  .mobile-nav nav a[aria-current] {
+    background: transparent;
+  }
+  .content {
+    padding-top: 25px;
+    padding-bottom: calc(98px + env(safe-area-inset-bottom));
+  }
+  .toast {
+    bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+  h1 {
+    font-size: 28px;
+  }
+  .greet-icon {
+    width: 27px;
+    height: 27px;
+  }
+  .hero {
+    min-height: 150px;
+    padding: 20px 24px;
+  }
+  .hero-ring {
+    width: 101px;
+  }
+}
+@media (max-width: 870px) {
+  .today-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    margin-top: 23px;
+  }
+  .today-aside {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+  }
+  .time-content {
+    margin-top: 44px;
+  }
+  .hero:before {
+    background: linear-gradient(90deg, #ece7ff 30%, #ece7ffcb 48%, transparent 74%);
+  }
+  .hero h2 {
+    max-width: 250px;
+  }
+  .hero p {
+    font-size: 14px;
+  }
+  .lib-tabs button {
+    padding: 9px 10px;
+  }
+  .row-main {
+    gap: 15px;
+  }
+  .habit-row {
+    gap: 19px;
+    padding-inline: 18px 12px;
+  }
+  .row-controls {
+    gap: 8px;
+  }
+  .state-label {
+    font-size: 12px;
+    padding: 5px 10px;
+  }
+}
+@media (max-width: 680px) {
+  :root {
+    --pad: 18px;
+  }
+  .today-aside {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .time-content {
+    margin-top: 17px;
+    gap: 24px;
+  }
+  .time-ring {
+    width: 104px;
+  }
+  .time-legend button {
+    font-size: 14px;
+    gap: 10px;
+  }
+  .time-legend b {
+    font-size: 13px;
+  }
+  .page-top {
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .page-top h1 {
+    font-size: clamp(21px, 5.9vw, 28px);
+  }
+  .today-date {
+    font-size: 13px;
+    gap: 6px;
+    margin-top: 5px;
+  }
+  .today-date svg {
+    width: 14px;
+    height: 14px;
+  }
+  .greet-icon {
+    width: 24px;
+    height: 24px;
+    vertical-align: -4px;
+    margin-left: 1px;
+  }
+  .add-btn {
+    width: 43px;
+    min-height: 43px;
+    padding: 0;
+    border-radius: 14px;
+  }
+  .add-btn svg {
+    width: 23px;
+    height: 23px;
+  }
+  .add-btn span {
+    display: none;
+  }
+  .hero {
+    gap: 14px;
+    padding: 19px 18px;
+    min-height: 136px;
+    border-radius: 19px;
+    background-position: right bottom;
+    background-size: auto 82%;
+  }
+  .hero:before {
+    background:
+      linear-gradient(180deg, #ece7ff 17%, #ece7ff00 46%),
+      linear-gradient(90deg, #ece7ff 23%, #ece7ffde 45%, #ece7ff24 80%);
+  }
+  [data-theme='dark'] .hero:before {
+    background:
+      linear-gradient(180deg, #373051 18%, #37305100 51%),
+      linear-gradient(90deg, #373051 32%, #373051df 49%, #3730512e 79%);
+  }
+  .hero h2 {
+    font-size: 20px;
+    max-width: 185px;
+  }
+  .hero-ring {
+    width: 85px;
+  }
+  .hero-ring b {
+    font-size: 20px;
+  }
+  .hero-kicker {
+    font-size: 12.5px;
+    margin-bottom: 4px;
+  }
+  .hero p {
+    display: none;
+  }
+  .habit-row {
+    gap: 10px;
+    padding: 15px 8px 15px 14px;
+  }
+  .habit-list {
+    gap: 10px;
+  }
+  .row-main {
+    gap: 11px;
+  }
+  .row-main .habit-icon {
+    width: 43px !important;
+    height: 43px !important;
+  }
+  .habit-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+  .row-title strong {
+    font-size: 15.5px;
+  }
+  .row-value {
+    font-size: 12.5px;
+  }
+  .state-label {
+    font-size: 11px;
+    padding: 4px 6px;
+    gap: 4px;
+  }
+  .row-controls {
+    gap: 2px;
+  }
+  .more-btn {
+    width: 29px;
+  }
+  .section-title h2 {
+    font-size: 19px;
+    gap: 7px;
+  }
+  .lib-tabs {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0;
+  }
+  .lib-tabs button {
+    gap: 4px;
+    font-size: 13px;
+  }
+  .lib-toolbar {
+    gap: 12px;
+    margin-bottom: 15px;
+  }
+  .lib-search {
+    width: 100%;
+    min-width: 0;
+  }
+  .library-grid {
+    gap: 14px;
+  }
+  .lib-card {
+    padding: 16px;
+  }
+  .empty-panel {
+    padding: 36px 16px;
+    margin-top: 19px;
+  }
+  .timer-strip {
+    font-size: 13px;
+    padding: 11px 12px;
+    gap: 7px;
+  }
+}
+@media (max-width: 510px) {
+  .hero {
+    min-height: 145px;
+    padding: 18px 14px;
+    gap: 13px;
+    background-size: auto 77%;
+    align-items: flex-start;
+  }
+  .hero:before {
+    background:
+      linear-gradient(180deg, #ece7ff 22%, #ece7ff00 58%),
+      linear-gradient(100deg, #ece7ff 14%, #ece7ffdc 42%, #ece7ff0d 80%);
+  }
+  [data-theme='dark'] .hero:before {
+    background:
+      linear-gradient(180deg, #373051 22%, #37305100 59%),
+      linear-gradient(100deg, #373051 18%, #373051ed 46%, #37305124 85%);
+  }
+  .hero h2 {
+    font-size: 19px;
+    max-width: 160px;
+  }
+  .hero-text {
+    margin-top: 5px;
+  }
+  .hero-ring {
+    width: 80px;
+  }
+  .hero-ring b {
+    font-size: 18px;
+  }
+  .habit-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 12px;
+    padding: 13px 9px 13px 13px;
+  }
+  .row-main {
+    grid-row: 1;
+    grid-column: 1;
+    align-items: flex-start;
+  }
+  .row-main .habit-icon {
+    margin-top: 2px;
+  }
+  .row-controls {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .row-title {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .row-value {
+    margin: 4px 0 8px;
+  }
+  .state-label {
+    justify-self: start;
+    grid-row: 2;
+    grid-column: 1;
+    margin-left: 54px;
+    font-size: 11px;
+    padding: 0;
+    background: none !important;
+    line-height: 1.35;
+  }
+  .state-label svg {
+    width: 12px;
+    height: 12px;
+  }
+  .state-label i {
+    width: 5px;
+    height: 5px;
+  }
+  .section-title {
+    margin-bottom: 13px;
+  }
+  .filter-btn {
+    font-size: 12px;
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  .plain {
+    font-size: 14px;
+  }
+  .modal,
+  .modal.wide {
+    padding: 21px 18px;
+    max-height: 94dvh;
+    border-radius: 19px;
+  }
+  .form-stack {
+    gap: 14px;
+  }
+  .color-line {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .swatches {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .name-line {
+    gap: 12px;
+  }
+  .form-stack :is(input, select, textarea) {
+    font-size: 16px;
+    padding-inline: 9px;
+  }
+  .day-choices {
+    gap: 5px;
+  }
+  .day-choices button {
+    max-width: 12%;
+    height: auto;
+  }
+  .actions .btn,
+  .clock-actions .btn {
+    font-size: 14px;
+    padding-inline: 13px;
+  }
+  .segmented button {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .two-fields {
+    gap: 9px;
+  }
+  .two-fields label {
+    min-width: 0;
+  }
+  .two-fields input[type='date'] {
+    font-size: 14px;
+  }
+  .quick button {
+    font-size: 12px;
+  }
+  .timer-strip svg {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  :root {
+    --pad: 12px;
+  }
+  .lib-tabs button {
+    font-size: 12px;
+    padding: 8px 6px;
+  }
+  .lib-tabs span {
+    font-size: 11px;
+  }
+  .mobile-top .brand {
+    font-size: 23px;
+  }
+  .greet-icon {
+    display: none;
+  }
+  .hero h2 {
+    font-size: 18px;
+  }
+  .hero {
+    padding-inline: 10px;
+    gap: 10px;
+  }
+  .hero-ring {
+    width: 69px;
+  }
+  .hero-ring b {
+    font-size: 17px;
+  }
+  .log-btn {
+    width: 35px;
+    height: 35px;
+  }
+  .habit-row {
+    gap: 7px;
+  }
+  .row-title strong {
+    font-size: 15px;
+  }
+  .actions .btn {
+    padding-inline: 10px;
+  }
+  .filter-btn svg:first-child {
+    display: none;
+  }
+  .swatches button {
+    width: 21px;
+    height: 21px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
