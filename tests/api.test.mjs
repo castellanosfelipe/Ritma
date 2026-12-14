@@ -270,6 +270,7 @@ test('Validación de fechas y zona local, origen de solicitudes y demo privada',
   await api.post('/api/demo').send({ timezone: 'No/SuchZone' }).expect(400)
   const { body } = await api.post('/api/demo').send({ timezone }).expect(200)
   assert.equal(body.user.demo, true)
+  assert.equal(body.user.name, 'Felipe Castillo')
   assert.equal(body.habits.length, 5)
   assert.deepEqual(
     body.habits.map((h) => h.name),

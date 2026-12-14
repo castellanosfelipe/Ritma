@@ -94,7 +94,7 @@ export async function createDemo(db, zone) {
           `INSERT INTO users (id, name, email, timezone, demo)
                   VALUES (?, ?, ?, ?, 1) RETURNING id, epoch`
         )
-        .get(owner, 'Valentina Torres', owner + '@demo.invalid', zone)
+        .get(owner, 'Felipe Castillo', owner + '@demo.invalid', zone)
       const habitRows = habits.map(() => '(?, ?, ?)').join(', ')
       await tx.prepare(`INSERT INTO habits (owner, id, body) VALUES ${habitRows}`).run(...habits.flat())
       const entryRows = entries.map(() => '(?, ?, ?, ?, ?, ?, ?)').join(', ')
