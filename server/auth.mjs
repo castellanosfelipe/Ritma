@@ -1,4 +1,4 @@
-import { promisify } from 'node:util'
+import { callbackify, promisify } from 'node:util'
 import { randomUUID, randomBytes, timingSafeEqual, scrypt } from 'node:crypto'
 import passport from 'passport'
 import { Strategy as LocalStrategy } from 'passport-local'
@@ -30,28 +30,30 @@ async function verify(value, hash) {
 function configurePassport(db) {
   const auth = new passport.Passport()
   auth.serializeUser((user, done) => done(null, { id: user.id, epoch: user.epoch }))
-  auth.deserializeUser(({ id, epoch }, done) => {
-    const user = findUser(db, id)
-    done(null, user && user.epoch === epoch ? user : false)
-  })
+  async function currentUser({ id, epoch }) {
+    const user = await findUser(db, id)
+    return user && user.epoch === epoch ? user : false
+  }
+  auth.deserializeUser(callbackify(currentUser))
   auth.use(
-    new LocalStrategy({ usernameField: 'email' }, (address, value, done) => {
-      const row = db
-        .prepare('SELECT id, hash, epoch FROM users WHERE email = ? AND demo = 0')
-        .get(address)
-      verify(value, row?.hash).then((matches) => {
-        const user = matches && findUser(db, row.id)
+    new LocalStrategy(
+      { usernameField: 'email' },
+      callbackify(async (address, value) => {
+        const row = await db
+          .prepare('SELECT id, hash, epoch FROM users WHERE email = ? AND demo = 0')
+          .get(address)
+        if (!(await verify(value, row?.hash))) return false
         // A reset in another tab could have invalidated credentials during scrypt.
-        done(null, user && row.epoch === user.epoch ? user : false)
-      }, done)
-    })
+        return currentUser(row)
+      })
+    )
   )
   return auth
 }
 
 async function login(req, res, db, user) {
   await promisify(req.logIn.bind(req))(user)
-  res.json(snapshot(db, user.id))
+  res.json(await snapshot(db, user.id))
 }
 
 const throttle = (limit) =>
@@ -84,19 +86,14 @@ export function authRoutes(router, db, { secret, secure, mailer, baseUrl }) {
     const name = text(req.body.name, 'tu nombre', 80)
     const zone = timezone(req.body.timezone)
     const key = await hashPassword(password(req.body.password))
-    const id = randomUUID()
-    const result = db
+    const user = await db
       .prepare(
         `INSERT INTO users (id, email, name, hash, timezone)
-      VALUES (?, ?, ?, ?, ?) ON CONFLICT(email) DO NOTHING`
+         VALUES (?, ?, ?, ?, ?) ON CONFLICT(email) DO NOTHING RETURNING id, epoch`
       )
-      .run(id, address, name, key, zone)
-    requireValue(
-      result.changes,
-      'Ese correo ya tiene cuenta. Inicia sesión o recupera tu contraseña.',
-      409
-    )
-    await login(req, res, db, findUser(db, id))
+      .get(randomUUID(), address, name, key, zone)
+    requireValue(user, 'Ese correo ya tiene cuenta. Inicia sesión con tu contraseña.', 409)
+    await login(req, res, db, user)
   })
 
   router.post('/login', throttle(30), (req, res, next) => {
@@ -110,8 +107,9 @@ export function authRoutes(router, db, { secret, secure, mailer, baseUrl }) {
   })
 
   router.post('/demo', throttle(30), async (req, res) => {
-    if (req.user) return res.json(snapshot(db, req.user.id))
-    await login(req, res, db, createDemo(db, timezone(req.body.timezone)))
+    if (req.user) return res.json(await snapshot(db, req.user.id))
+    const demo = await createDemo(db, timezone(req.body.timezone))
+    await login(req, res, db, demo)
   })
 
   router.post('/logout', async (req, res) => {
@@ -127,20 +125,18 @@ export function authRoutes(router, db, { secret, secure, mailer, baseUrl }) {
       'El envío de correo no está configurado. Contacta con quien administra Ritma.',
       503
     )
-    const account = db.prepare('SELECT id FROM users WHERE email = ? AND demo = 0').get(address)
+    const account = await db.prepare('SELECT id FROM users WHERE email = ? AND demo = 0').get(address)
     if (account) {
       const token = randomBytes(32).toString('base64url')
       const key = digest(token)
-      db.prepare('DELETE FROM resets WHERE expires <= ?').run(Date.now())
-      db.prepare('INSERT INTO resets (key, owner, expires) VALUES (?, ?, ?)').run(
-        key,
-        account.id,
-        Date.now() + 30 * 60 * 1000
-      )
+      await db.prepare('DELETE FROM resets WHERE expires <= ?').run(Date.now())
+      await db
+        .prepare('INSERT INTO resets (key, owner, expires) VALUES (?, ?, ?)')
+        .run(key, account.id, Date.now() + 30 * 60 * 1000)
       try {
         await mailer.send(address, baseUrl + '/?reset=' + token)
       } catch {
-        db.prepare('DELETE FROM resets WHERE key = ?').run(key)
+        await db.prepare('DELETE FROM resets WHERE key = ?').run(key)
         throw new PublicError('No pudimos enviar el correo. Vuelve a intentarlo en unos minutos.', 503)
       }
     }
@@ -152,21 +148,27 @@ export function authRoutes(router, db, { secret, secure, mailer, baseUrl }) {
 
   router.post('/reset', throttle(12), async (req, res) => {
     const key = digest(text(req.body.token, 'el enlace de recuperación', 128))
-    const request = db
+    const request = await db
       .prepare('SELECT owner FROM resets WHERE key = ? AND expires > ?')
       .get(key, Date.now())
     requireValue(request, invalidToken)
     const hash = await hashPassword(password(req.body.password))
-    transaction(db, () => {
-      // Only one concurrent request can consume a valid token.
-      const consumed = db
-        .prepare('DELETE FROM resets WHERE key = ? AND expires > ?')
-        .run(key, Date.now())
-      requireValue(consumed.changes, invalidToken)
-      db.prepare('UPDATE users SET hash = ?, epoch = epoch + 1 WHERE id = ?').run(hash, request.owner)
-      db.prepare('DELETE FROM resets WHERE owner = ?').run(request.owner)
-      db.prepare('DELETE FROM sessions WHERE owner = ?').run(request.owner)
-    })
+    await transaction(
+      db,
+      async (tx) => {
+        // Only one concurrent request can consume a valid token.
+        const consumed = await tx
+          .prepare('DELETE FROM resets WHERE key = ? AND expires > ?')
+          .run(key, Date.now())
+        requireValue(consumed.changes, invalidToken)
+        await tx
+          .prepare('UPDATE users SET hash = ?, epoch = epoch + 1 WHERE id = ?')
+          .run(hash, request.owner)
+        await tx.prepare('DELETE FROM resets WHERE owner = ?').run(request.owner)
+        await tx.prepare('DELETE FROM sessions WHERE owner = ?').run(request.owner)
+      },
+      request.owner
+    )
     res.json({ message: 'Contraseña actualizada. Inicia sesión con tu nueva contraseña.' })
   })
 }

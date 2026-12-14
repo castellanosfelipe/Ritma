@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto'
-import { getTimer, snapshot, transaction } from './database.mjs'
+import { findUser, getTimer, snapshot, transaction } from './database.mjs'
 import { choice, positive, requireValue, text, timezone, today, validateDate } from './validation.mjs'
 
 const week = [1, 2, 3, 4, 5, 6, 7]
 
-function ownHabit(db, owner, id) {
-  const row = db
+async function ownHabit(db, owner, id) {
+  const row = await db
     .prepare('SELECT body FROM habits WHERE owner = ? AND id = ?')
     .get(owner, text(id, 'el hábito', 80))
   requireValue(row, 'No encontramos este hábito.', 404)
@@ -28,8 +28,8 @@ function planFor(body, from) {
   }
 }
 
-function saveHabit(db, { owner, date, body, id }) {
-  const previous = id && ownHabit(db, owner, id)
+async function saveHabit(db, { owner, date, body, id }) {
+  const previous = id && (await ownHabit(db, owner, id))
   const type = choice(body.type, ['time', 'count'], 'el tipo de seguimiento')
   const startDate = validateDate(body.startDate)
   const unit = type === 'time' ? 'minutos' : text(body.unit, 'la unidad', 32)
@@ -49,7 +49,7 @@ function saveHabit(db, { owner, date, body, id }) {
   }
   const plan = planFor(body, startDate)
   if (previous) {
-    const timer = getTimer(db, owner)
+    const timer = await getTimer(db, owner)
     const timing = timer?.habitId === id
     const changedBasis =
       previous.type !== type || previous.unit !== unit || previous.startDate !== startDate
@@ -59,8 +59,8 @@ function saveHabit(db, { owner, date, body, id }) {
       409
     )
     if (changedBasis) {
-      const hasEntries = db
-        .prepare('SELECT 1 FROM entries WHERE owner = ? AND habitId = ?')
+      const hasEntries = await db
+        .prepare('SELECT 1 FROM entries WHERE owner = ? AND habitId = ? LIMIT 1')
         .get(owner, id)
       requireValue(
         !hasEntries,
@@ -80,21 +80,23 @@ function saveHabit(db, { owner, date, body, id }) {
     }
   }
   if (!habit.plans.length) habit.plans.push(plan)
-  db.prepare(
-    `INSERT INTO habits (owner, id, body) VALUES (?, ?, ?)
+  await db
+    .prepare(
+      `INSERT INTO habits (owner, id, body) VALUES (?, ?, ?)
     ON CONFLICT(owner, id) DO UPDATE SET body = excluded.body`
-  ).run(owner, habit.id, JSON.stringify(habit))
+    )
+    .run(owner, habit.id, JSON.stringify(habit))
 }
 
-function saveEntry(db, { owner, date: now, body, id }) {
+async function saveEntry(db, { owner, date: now, body, id }) {
   const updating = Boolean(id)
   const entryId = updating ? id : text(body.id, 'el identificador del registro', 80)
   requireValue(/^[a-z0-9_-]+$/i.test(entryId), 'El identificador del registro no es válido.')
-  const previous = db
-    .prepare('SELECT habitId, date, value, note FROM entries WHERE owner = ? AND id = ?')
+  const previous = await db
+    .prepare('SELECT habitId AS "habitId", date, value, note FROM entries WHERE owner = ? AND id = ?')
     .get(owner, entryId)
   if (updating) requireValue(previous, 'No encontramos este registro.', 404)
-  const habit = ownHabit(db, owner, updating ? previous.habitId : body.habitId)
+  const habit = await ownHabit(db, owner, updating ? previous.habitId : body.habitId)
   const date = validateDate(body.date)
   requireValue(
     date >= habit.startDate && date <= now,
@@ -104,13 +106,9 @@ function saveEntry(db, { owner, date: now, body, id }) {
   const note = text(body.note, 'la nota', 1000, true)
 
   if (updating) {
-    db.prepare('UPDATE entries SET date = ?, value = ?, note = ? WHERE owner = ? AND id = ?').run(
-      date,
-      value,
-      note,
-      owner,
-      entryId
-    )
+    await db
+      .prepare('UPDATE entries SET date = ?, value = ?, note = ? WHERE owner = ? AND id = ?')
+      .run(date, value, note, owner, entryId)
     return
   }
   if (previous) {
@@ -126,36 +124,40 @@ function saveEntry(db, { owner, date: now, body, id }) {
     return
   }
   if (body.timerId != null) {
-    const consumed = db
+    const consumed = await db
       .prepare('DELETE FROM timers WHERE owner = ? AND id = ? AND habitId = ?')
       .run(owner, text(body.timerId, 'el cronómetro', 80), habit.id)
     requireValue(consumed.changes, 'Este cronómetro ya no está disponible. Actualiza la página.', 409)
   }
-  db.prepare(
-    'INSERT INTO entries (owner, id, habitId, date, value, note, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?)'
-  ).run(owner, entryId, habit.id, date, value, note, new Date().toISOString())
+  await db
+    .prepare(
+      'INSERT INTO entries (owner, id, habitId, date, value, note, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?)'
+    )
+    .run(owner, entryId, habit.id, date, value, note, new Date().toISOString())
 }
 
-function removeEntry(db, { owner, id }) {
-  const result = db.prepare('DELETE FROM entries WHERE owner = ? AND id = ?').run(owner, id)
+async function removeEntry(db, { owner, id }) {
+  const result = await db.prepare('DELETE FROM entries WHERE owner = ? AND id = ?').run(owner, id)
   requireValue(result.changes, 'No encontramos este registro.', 404)
 }
 
-function changeTimer(db, { owner, date, body }) {
+async function changeTimer(db, { owner, date, body }) {
   const action = choice(body.action, ['start', 'pause', 'resume', 'discard'], 'el cronómetro')
-  const timer = getTimer(db, owner)
+  const timer = await getTimer(db, owner)
   const now = Date.now()
   if (action === 'start') {
-    const habit = ownHabit(db, owner, body.habitId)
+    const habit = await ownHabit(db, owner, body.habitId)
     const plan = habit.plans.findLast((item) => item.from <= date)
     requireValue(
       habit.type === 'time' && plan?.status === 'active',
       'Elige un hábito activo con seguimiento por tiempo.'
     )
     requireValue(!timer, 'Ya tienes un cronómetro. Finalízalo antes de iniciar otro.', 409)
-    db.prepare(
-      'INSERT INTO timers (owner, id, habitId, startedAt, elapsed, date) VALUES (?, ?, ?, ?, 0, ?)'
-    ).run(owner, randomUUID(), habit.id, now, date)
+    await db
+      .prepare(
+        'INSERT INTO timers (owner, id, habitId, startedAt, elapsed, date) VALUES (?, ?, ?, ?, 0, ?)'
+      )
+      .run(owner, randomUUID(), habit.id, now, date)
     return
   }
   requireValue(
@@ -164,48 +166,54 @@ function changeTimer(db, { owner, date, body }) {
     409
   )
   if (action === 'discard') {
-    db.prepare('DELETE FROM timers WHERE owner = ? AND id = ?').run(owner, timer.id)
+    await db.prepare('DELETE FROM timers WHERE owner = ? AND id = ?').run(owner, timer.id)
   } else if (action === 'pause' && timer.startedAt != null) {
-    db.prepare('UPDATE timers SET elapsed = ?, startedAt = NULL WHERE owner = ? AND id = ?').run(
-      timer.elapsed + Math.max(0, now - timer.startedAt),
-      owner,
-      timer.id
-    )
+    await db
+      .prepare('UPDATE timers SET elapsed = ?, startedAt = NULL WHERE owner = ? AND id = ?')
+      .run(timer.elapsed + Math.max(0, now - timer.startedAt), owner, timer.id)
   } else if (action === 'resume' && timer.startedAt == null) {
-    db.prepare('UPDATE timers SET startedAt = ? WHERE owner = ? AND id = ?').run(now, owner, timer.id)
+    await db
+      .prepare('UPDATE timers SET startedAt = ? WHERE owner = ? AND id = ?')
+      .run(now, owner, timer.id)
   }
 }
 
-function preferences(db, { user, body }) {
+async function preferences(db, { user, body }) {
   const name = body.name === undefined ? user.name : text(body.name, 'tu nombre', 80)
   const theme = body.theme === undefined ? user.theme : choice(body.theme, ['light', 'dark'], 'el tema')
   const zone = body.timezone === undefined ? user.timezone : timezone(body.timezone)
-  db.prepare('UPDATE users SET name = ?, theme = ?, timezone = ? WHERE id = ?').run(
-    name,
-    theme,
-    zone,
-    user.id
-  )
+  await db
+    .prepare('UPDATE users SET name = ?, theme = ?, timezone = ? WHERE id = ?')
+    .run(name, theme, zone, user.id)
 }
 
 export function dataRoutes(router, db) {
+  const expired = 'Tu sesión terminó. Inicia sesión de nuevo para continuar.'
   router.use((req, res, next) => {
-    requireValue(req.isAuthenticated(), 'Tu sesión terminó. Inicia sesión de nuevo para continuar.', 401)
+    requireValue(req.isAuthenticated(), expired, 401)
     next()
   })
-  router.get('/state', (req, res) => res.json(snapshot(db, req.user.id)))
-  const update = (operation) => (req, res) => {
-    const user = req.user
-    transaction(db, () =>
-      operation(db, {
-        owner: user.id,
-        user,
-        date: today(user.timezone),
-        body: req.body,
-        id: req.params.id,
-      })
+  router.get('/state', async (req, res) => res.json(await snapshot(db, req.user.id)))
+  const update = (operation) => async (req, res) => {
+    const owner = req.user.id
+    const state = await transaction(
+      db,
+      async (tx) => {
+        // Preferences or credentials may have changed while waiting for another update.
+        const user = await findUser(tx, owner)
+        requireValue(user && user.epoch === req.user.epoch, expired, 401)
+        await operation(tx, {
+          owner,
+          user,
+          date: today(user.timezone),
+          body: req.body,
+          id: req.params.id,
+        })
+        return snapshot(tx, owner)
+      },
+      owner
     )
-    res.json(snapshot(db, user.id))
+    res.json(state)
   }
   router.patch('/preferences', update(preferences))
   router.post('/habits', update(saveHabit))

@@ -46,6 +46,16 @@ const busyActions = {
   reset: 'Guardando…',
 }
 
+function passwordHint(screen: AccessMode) {
+  if (import.meta.env.RITMA_NO_MAIL && screen === 'register')
+    return 'Usa al menos 8 caracteres. Guarda tu contraseña en un lugar seguro. La recuperación por correo aún no está disponible.'
+  if (screen === 'login')
+    return import.meta.env.RITMA_NO_MAIL
+      ? 'La recuperación por correo aún no está disponible.'
+      : undefined
+  return 'Usa al menos 8 caracteres.'
+}
+
 type Field = 'name' | 'email' | 'password' | 'confirmation'
 type Problem = { field?: Field; text: string }
 
@@ -308,8 +318,12 @@ export default function Access({ mode, token, message, onSuccess, onDemo }: Acce
                         name="password"
                         error={fieldError('password')}
                         label={screen === 'reset' ? 'Nueva contraseña' : 'Contraseña'}
-                        hint={screen === 'login' ? undefined : 'Usa al menos 8 caracteres.'}
-                        action={screen === 'login' && link('forgot', '¿Olvidaste tu contraseña?')}
+                        hint={passwordHint(screen)}
+                        action={
+                          screen === 'login' &&
+                          !import.meta.env.RITMA_NO_MAIL &&
+                          link('forgot', '¿Olvidaste tu contraseña?')
+                        }
                       />
                     )}
                     {screen === 'reset' && (

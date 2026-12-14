@@ -2,7 +2,11 @@
 
 **Dale tiempo a tus hábitos.**
 
-Aplicación web en español para registrar hábitos por tiempo o cantidad, revisar el historial y comparar períodos. Funciona con React, TypeScript, Vite, Express y SQLite. Los gráficos se calculan a partir de los registros de la cuenta activa.
+**[Abrir Ritma en línea](https://ritma.felipepena.co/)** · [Ver los tutoriales](https://castellanosfelipe.github.io/Ritma/)
+
+Registra hábitos por tiempo o cantidad, revisa tu historial y compara períodos desde el navegador. Puedes empezar con la demostración sin instalar nada. Para guardar tus propios hábitos y consultarlos desde otros dispositivos, selecciona **Crear mi cuenta**. En el celular, abre primero **Modo demo**.
+
+La recuperación de contraseña por correo todavía no está disponible en la aplicación pública. Guarda tu contraseña en un lugar seguro.
 
 ## Videotutoriales
 
@@ -20,7 +24,7 @@ Elige una portada o un título para reproducir el video en tu navegador, sin ins
 
 ## Ejecutar en local
 
-Necesitas Node.js 24 o posterior y npm. Desde la carpeta del proyecto, ejecuta en orden
+Para trabajar con una copia local necesitas Node.js 24 y npm. Desde la carpeta del proyecto, ejecuta en orden
 
 ```sh
 npm ci
@@ -53,9 +57,11 @@ La primera visita abre una demostración individual con datos de ejemplo. **Crea
 
 ## Datos, sesiones y recuperación
 
-Los datos se guardan fuera del directorio web, en `%LOCALAPPDATA%\Ritma` en Windows o `~/.ritma` en otros sistemas. Para cambiar la ubicación, define `RITMA_DATA_DIR` en un archivo `.env` basado en [la plantilla](.env.example). Mantén la base SQLite, el archivo `session.key` y las copias de seguridad fuera del repositorio y de los directorios públicos.
+La versión en línea utiliza PostgreSQL en Neon para conservar cuentas, hábitos, registros, cronómetros y sesiones. Cada cuenta tiene su propio historial. Los datos locales y los de la versión pública son independientes.
 
-Passport Local valida el acceso. Las contraseñas se derivan con scrypt y una sal aleatoria. Las sesiones se guardan en SQLite durante 30 días y se identifican mediante una cookie HttpOnly. Cada operación toma el propietario de la sesión validada. El cronómetro se consume en la misma transacción que el registro y las solicitudes repetidas conservan su identificador.
+Al usar `npm start`, Ritma guarda los datos en SQLite fuera del directorio web, en `%LOCALAPPDATA%\Ritma` en Windows o `~/.ritma` en otros sistemas. Para cambiar la ubicación, define `RITMA_DATA_DIR` en un archivo `.env` basado en [la plantilla](.env.example). Mantén la base SQLite, el archivo `session.key` y las copias de seguridad fuera del repositorio y de los directorios públicos.
+
+Passport Local valida el acceso. Las contraseñas se derivan con scrypt y una sal aleatoria. Las sesiones se guardan en la base de datos durante 30 días y se identifican mediante una cookie HttpOnly. Cada operación toma el propietario de la sesión validada. El cronómetro se consume en la misma transacción que el registro y las solicitudes repetidas conservan su identificador.
 
 ### Correo electrónico
 
@@ -63,9 +69,20 @@ Copia `.env.example` como `.env`. Configura `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER
 
 En desarrollo, sin SMTP, los mensajes de prueba quedan en la subcarpeta privada `correos` del directorio de datos. Abre el archivo de texto más reciente para probar el enlace. Tiene una vigencia de 30 minutos, se usa una vez e invalida las sesiones previas al guardar la nueva contraseña. En producción el buzón de prueba está deshabilitado.
 
-### Servidor
+### Publicación en Vercel y Neon
 
-El proceso escucha en `127.0.0.1`. Para un despliegue externo se requiere un proceso Node.js con almacenamiento persistente y un proxy HTTPS local. Configura `NODE_ENV=production`, `TRUST_PROXY=1`, `APP_URL` con el origen HTTPS y SMTP. GitHub Pages por sí solo no ejecuta esta API.
+Vercel sirve la interfaz de React compilada con Vite. Las solicitudes a `/api` llegan a [la función de Express](api/index.js), que crea las tablas en el primer arranque y reutiliza las conexiones a PostgreSQL. GitHub Pages aloja el reproductor de tutoriales.
+
+Para publicar una instancia propia desde un proyecto de Vercel con el ajuste Vite, sigue estos pasos.
+
+1. Conecta una base de datos de Neon dedicada a la aplicación. La integración proporciona `DATABASE_URL`. Mantén las credenciales en el servidor.
+2. Genera una clave aleatoria, por ejemplo con `openssl rand -hex 48`, y guárdala como secreto `SESSION_SECRET`. Conserva la misma clave entre despliegues para mantener las sesiones.
+3. Define `APP_URL` con el origen HTTPS de la aplicación. Para habilitar la recuperación de contraseña, configura también las variables SMTP antes de compilar.
+4. Despliega la rama `main` desde Vercel o ejecuta `vercel deploy --prod` en el proyecto vinculado. Comprueba la creación de una cuenta, el cierre de sesión y el acceso desde otro navegador.
+
+### Servidor local
+
+El proceso escucha en `127.0.0.1`. Para alojar la versión SQLite en un servidor propio, usa un proceso Node.js con almacenamiento persistente y un proxy HTTPS local. Configura `NODE_ENV=production`, `TRUST_PROXY=1`, `APP_URL` con el origen HTTPS y SMTP.
 
 ## Desarrollo y pruebas
 
@@ -74,6 +91,7 @@ Tras instalar dependencias, mantén `npm start` en una terminal y ejecuta `npm r
 | Comando | Función |
 | --- | --- |
 | `npm test` | Pruebas de cálculo e integración con cuentas y bases temporales independientes |
+| `node --test tests/postgres.test.mjs` | Verifica dos instancias simultáneas si `RITMA_TEST_DATABASE_URL` apunta a una base PostgreSQL de pruebas |
 | `npm run build` | Validación de tipos y compilación de la interfaz |
 | `npm run format` | Formateo del código con Prettier |
 

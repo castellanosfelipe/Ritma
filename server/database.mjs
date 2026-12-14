@@ -45,47 +45,86 @@ export function openDatabase(filename) {
       FOREIGN KEY(owner, habitId) REFERENCES habits(owner, id) ON DELETE CASCADE
     ) STRICT;
   `)
-  return db
-}
-
-// All operations passed here are synchronous, so transactions never straddle a request.
-export function transaction(db, operation) {
-  db.exec('BEGIN IMMEDIATE')
-  try {
-    const result = operation()
-    db.exec('COMMIT')
+  // Una transacción puede ceder el control al hacer await. Nadie más debe usar
+  // la conexión SQLite hasta que esa transacción termine, incluso si falla.
+  let pending
+  function schedule(operation) {
+    const result = pending ? pending.then(operation) : operation()
+    if (result instanceof Promise) {
+      const release = () => {
+        if (pending === tail) pending = undefined
+      }
+      const tail = result.then(release, release)
+      pending = tail
+    }
     return result
-  } catch (error) {
-    db.exec('ROLLBACK')
-    throw error
+  }
+  return {
+    prepare(sql) {
+      const stmt = db.prepare(sql)
+      return {
+        get: (...args) => schedule(() => stmt.get(...args)),
+        all: (...args) => schedule(() => stmt.all(...args)),
+        run: (...args) => schedule(() => stmt.run(...args)),
+      }
+    },
+    transaction(operation) {
+      return schedule(async () => {
+        db.exec('BEGIN IMMEDIATE')
+        try {
+          const result = await operation(db)
+          db.exec('COMMIT')
+          return result
+        } catch (error) {
+          db.exec('ROLLBACK')
+          throw error
+        }
+      })
+    },
+    close: () => schedule(() => db.close()),
   }
 }
 
-export function findUser(db, id) {
-  const row = db
+export function transaction(db, operation, owner) {
+  return db.transaction(operation, owner)
+}
+
+export async function findUser(db, id) {
+  const row = await db
     .prepare('SELECT id, name, email, theme, timezone, demo, epoch FROM users WHERE id = ?')
     .get(id)
   if (row) row.demo = Boolean(row.demo)
   return row
 }
 
-export const getTimer = (db, owner) =>
-  db.prepare('SELECT id, habitId, startedAt, elapsed, date FROM timers WHERE owner = ?').get(owner) ??
-  null
+export async function getTimer(db, owner) {
+  const timer = await db
+    .prepare(
+      'SELECT id, habitId AS "habitId", startedAt AS "startedAt", elapsed, date FROM timers WHERE owner = ?'
+    )
+    .get(owner)
+  if (!timer) return null
+  // PostgreSQL devuelve sus enteros de 64 bits como cadenas.
+  if (timer.startedAt != null) timer.startedAt = Number(timer.startedAt)
+  timer.elapsed = Number(timer.elapsed)
+  return timer
+}
 
-export function snapshot(db, owner) {
-  const { epoch, ...user } = findUser(db, owner)
-  const habits = db
-    .prepare('SELECT body FROM habits WHERE owner = ? ORDER BY rowid')
-    .all(owner)
-    .map((row) => JSON.parse(row.body))
-  const entries = db
+export async function snapshot(db, owner) {
+  // PostgreSQL usa una sola consulta. En SQLite las lecturas comparten
+  // la transacción de la escritura, o abren una si solo se solicita el estado.
+  if (db.snapshot) return db.snapshot(owner)
+  if (db.transaction) return transaction(db, (tx) => snapshot(tx, owner))
+  const { epoch, ...user } = await findUser(db, owner)
+  const rows = await db.prepare('SELECT body FROM habits WHERE owner = ? ORDER BY rowid').all(owner)
+  const habits = rows.map((row) => JSON.parse(row.body))
+  const entries = await db
     .prepare(
       `SELECT id, habitId, date, value, note, createdAt
     FROM entries WHERE owner = ? ORDER BY date DESC, createdAt DESC, rowid DESC`
     )
     .all(owner)
-  return { user, habits, entries, timer: getTimer(db, owner) }
+  return { user, habits, entries, timer: await getTimer(db, owner) }
 }
 
 export const sessionDuration = 30 * 24 * 60 * 60 * 1000
@@ -96,10 +135,10 @@ export class SessionStore extends session.Store {
     super()
     this.db = db
   }
-  get(sid, done) {
+  async get(sid, done) {
     let result
     try {
-      const row = this.db
+      const row = await this.db
         .prepare('SELECT payload FROM sessions WHERE key = ? AND expires > ?')
         .get(digest(sid), Date.now())
       result = row ? JSON.parse(row.payload) : null
@@ -108,20 +147,24 @@ export class SessionStore extends session.Store {
     }
     done(null, result)
   }
-  set(sid, data, done) {
+  async set(sid, data, done) {
     try {
-      this.db.prepare('DELETE FROM sessions WHERE expires <= ?').run(Date.now())
-      this.db
-        .prepare('INSERT OR REPLACE INTO sessions (key, owner, payload, expires) VALUES (?, ?, ?, ?)')
+      await this.db.prepare('DELETE FROM sessions WHERE expires <= ?').run(Date.now())
+      await this.db
+        .prepare(
+          `INSERT INTO sessions (key, owner, payload, expires) VALUES (?, ?, ?, ?)
+          ON CONFLICT(key) DO UPDATE SET owner = excluded.owner, payload = excluded.payload,
+          expires = excluded.expires`
+        )
         .run(digest(sid), data.passport?.user?.id ?? null, JSON.stringify(data), +data.cookie.expires)
     } catch (error) {
       return done(error)
     }
     done()
   }
-  destroy(sid, done) {
+  async destroy(sid, done) {
     try {
-      this.db.prepare('DELETE FROM sessions WHERE key = ?').run(digest(sid))
+      await this.db.prepare('DELETE FROM sessions WHERE key = ?').run(digest(sid))
     } catch (error) {
       return done(error)
     }

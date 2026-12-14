@@ -18,7 +18,7 @@ export function createApp({
   webRoot = dist,
 }) {
   const app = express()
-  if (trustProxy) app.set('trust proxy', 'loopback')
+  if (trustProxy) app.set('trust proxy', trustProxy === true ? 'loopback' : trustProxy)
   const secure = baseUrl.startsWith('https://')
   const origins = new Set([baseUrl])
   if (development && !secure) {
@@ -61,11 +61,13 @@ export function createApp({
   dataRoutes(api, db)
   api.use((req, res) => res.status(404).json({ error: 'No encontramos esta acción.' }))
   app.use('/api', api)
-  app.use(express.static(webRoot, { index: false, redirect: false }))
-  app.get('/{*path}', (req, res) => {
-    res.set('Cache-Control', 'no-cache')
-    res.sendFile(join(webRoot, 'index.html'))
-  })
+  if (webRoot) {
+    app.use(express.static(webRoot, { index: false, redirect: false }))
+    app.get('/{*path}', (req, res) => {
+      res.set('Cache-Control', 'no-cache')
+      res.sendFile(join(webRoot, 'index.html'))
+    })
+  }
 
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error)

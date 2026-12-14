@@ -1,0 +1,12 @@
+.env*
+.github/
+*.log
+*.sqlite*
+*.key
+*.pem
+correos/
+coverage/
+dist/
+tests/
+README.md
+public/tutoriales/
