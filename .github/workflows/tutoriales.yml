@@ -1,0 +1,44 @@
+name: Publicar tutoriales de Ritma
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'public/tutoriales/**'
+      - 'public/ritma.svg'
+      - '.github/workflows/tutoriales.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Preparar el reproductor independiente
+        run: |
+          mkdir _site
+          cp public/ritma.svg public/tutoriales/*.{css,js,mp4,vtt,webp} _site/
+          sed -e 's|\.\./ritma\.svg|./ritma.svg|g' \
+              -e "s|href=\"/\"|href=\"$GITHUB_SERVER_URL/$GITHUB_REPOSITORY\"|" \
+              -e 's|Volver a Ritma|Ver en GitHub|' \
+              public/tutoriales/index.html > _site/index.html
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+      - id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

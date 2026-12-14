@@ -6,17 +6,17 @@ Aplicación web en español para registrar hábitos por tiempo o cantidad, revis
 
 ## Videotutoriales
 
-Aprende a usar Ritma en cinco minutos. Elige una portada o un título para abrir o descargar el MP4. Los videos tienen narración en español y usan datos de ejemplo.
+**[▶ Ver los cinco tutoriales en línea](https://castellanosfelipe.github.io/Ritma/)** · 5 min 05 s en total
+
+Elige una portada o un título para reproducir el video en tu navegador, sin instalar Ritma ni descargar archivos. Los tutoriales tienen narración y subtítulos en español. En **Transcripción**, pulsa una marca de tiempo para ir directamente a ese paso.
 
 | Video | Paso a paso |
 | :---: | :--- |
-| [<img src="public/tutoriales/01-primer-habito.webp" width="240" alt="Abrir el tutorial 1 de Ritma">](https://raw.githubusercontent.com/castellanosfelipe/Ritma/main/public/tutoriales/01-primer-habito.mp4) | **[Tu primer hábito](https://raw.githubusercontent.com/castellanosfelipe/Ritma/main/public/tutoriales/01-primer-habito.mp4)** · 0:56<br>Crea una cuenta y programa 30 minutos de lectura de lunes a viernes.<br>[Subtítulos en español](public/tutoriales/01-primer-habito.vtt) |
-| [<img src="public/tutoriales/02-registrar-tiempo.webp" width="240" alt="Abrir el tutorial 2 de Ritma">](https://raw.githubusercontent.com/castellanosfelipe/Ritma/main/public/tutoriales/02-registrar-tiempo.mp4) | **[Tiempo de lectura](https://raw.githubusercontent.com/castellanosfelipe/Ritma/main/public/tutoriales/02-registrar-tiempo.mp4)** · 1:02<br>Combina el registro manual con el cronómetro. Pausa, continúa y guarda una sesión con una nota.<br>[Subtítulos en español](public/tutoriales/02-registrar-tiempo.vtt) |
-| [<img src="public/tutoriales/03-meta-semanal.webp" width="240" alt="Abrir el tutorial 3 de Ritma">](https://raw.githubusercontent.com/castellanosfelipe/Ritma/main/public/tutoriales/03-meta-semanal.mp4) | **[Metas por cantidad](https://raw.githubusercontent.com/castellanosfelipe/Ritma/main/public/tutoriales/03-meta-semanal.mp4)** · 1:01<br>Configura una meta semanal de tres paseos y registra las salidas con los botones rápidos.<br>[Subtítulos en español](public/tutoriales/03-meta-semanal.vtt) |
-| [<img src="public/tutoriales/04-estadisticas-historial.webp" width="240" alt="Abrir el tutorial 4 de Ritma">](https://raw.githubusercontent.com/castellanosfelipe/Ritma/main/public/tutoriales/04-estadisticas-historial.mp4) | **[Progreso e historial](https://raw.githubusercontent.com/castellanosfelipe/Ritma/main/public/tutoriales/04-estadisticas-historial.mp4)** · 1:08<br>Compara dos períodos, cambia el gráfico y usa el calendario para corregir un registro.<br>[Subtítulos en español](public/tutoriales/04-estadisticas-historial.vtt) |
-| [<img src="public/tutoriales/05-gestionar-habitos.webp" width="240" alt="Abrir el tutorial 5 de Ritma">](https://raw.githubusercontent.com/castellanosfelipe/Ritma/main/public/tutoriales/05-gestionar-habitos.mp4) | **[Organiza tus hábitos](https://raw.githubusercontent.com/castellanosfelipe/Ritma/main/public/tutoriales/05-gestionar-habitos.mp4)** · 0:58<br>Ajusta una meta, pausa un hábito y aprende a reanudarlo o archivarlo sin perder su historial.<br>[Subtítulos en español](public/tutoriales/05-gestionar-habitos.vtt) |
-
-Con [Ritma en marcha](#ejecutar-en-local), abre el [reproductor de tutoriales](http://127.0.0.1:4173/tutoriales/index.html#01) para activar los subtítulos, descargar los videos o saltar a un paso desde la transcripción.
+| [<img src="public/tutoriales/01-primer-habito.webp" width="240" alt="Abrir el tutorial 1 de Ritma">](https://castellanosfelipe.github.io/Ritma/#01) | **[Tu primer hábito](https://castellanosfelipe.github.io/Ritma/#01)** · 0:56<br>Crea una cuenta y programa 30 minutos de lectura de lunes a viernes.<br>[Subtítulos en español](public/tutoriales/01-primer-habito.vtt) |
+| [<img src="public/tutoriales/02-registrar-tiempo.webp" width="240" alt="Abrir el tutorial 2 de Ritma">](https://castellanosfelipe.github.io/Ritma/#02) | **[Tiempo de lectura](https://castellanosfelipe.github.io/Ritma/#02)** · 1:02<br>Combina el registro manual con el cronómetro. Pausa, continúa y guarda una sesión con una nota.<br>[Subtítulos en español](public/tutoriales/02-registrar-tiempo.vtt) |
+| [<img src="public/tutoriales/03-meta-semanal.webp" width="240" alt="Abrir el tutorial 3 de Ritma">](https://castellanosfelipe.github.io/Ritma/#03) | **[Metas por cantidad](https://castellanosfelipe.github.io/Ritma/#03)** · 1:01<br>Configura una meta semanal de tres paseos y registra las salidas con los botones rápidos.<br>[Subtítulos en español](public/tutoriales/03-meta-semanal.vtt) |
+| [<img src="public/tutoriales/04-estadisticas-historial.webp" width="240" alt="Abrir el tutorial 4 de Ritma">](https://castellanosfelipe.github.io/Ritma/#04) | **[Progreso e historial](https://castellanosfelipe.github.io/Ritma/#04)** · 1:08<br>Compara dos períodos, cambia el gráfico y usa el calendario para corregir un registro.<br>[Subtítulos en español](public/tutoriales/04-estadisticas-historial.vtt) |
+| [<img src="public/tutoriales/05-gestionar-habitos.webp" width="240" alt="Abrir el tutorial 5 de Ritma">](https://castellanosfelipe.github.io/Ritma/#05) | **[Organiza tus hábitos](https://castellanosfelipe.github.io/Ritma/#05)** · 0:58<br>Ajusta una meta, pausa un hábito y aprende a reanudarlo o archivarlo sin perder su historial.<br>[Subtítulos en español](public/tutoriales/05-gestionar-habitos.vtt) |
 
 ## Ejecutar en local
 
@@ -29,6 +29,8 @@ npm start
 ```
 
 Abre [Ritma en este equipo](http://127.0.0.1:4173/). El servidor sirve la aplicación compilada y la API desde el mismo origen. Para volver a abrirla después de apagar el equipo basta con ejecutar `npm start`. Al modificar el código de la interfaz, vuelve a compilar.
+
+Con el servidor en marcha también puedes usar el [reproductor local de tutoriales](http://127.0.0.1:4173/tutoriales/index.html#01).
 
 La primera visita abre una demostración individual con datos de ejemplo. **Crear mi cuenta** abre el registro con nombre, correo y contraseña. En móvil, pulsa **Modo demo**. Una cuenta personal comienza vacía. El menú del perfil permite iniciar o cerrar sesión, cambiar el nombre y elegir la zona horaria.
 
