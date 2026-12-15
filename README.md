@@ -36,7 +36,7 @@ Elige una portada o un título para reproducir el video en tu navegador, sin ins
 | [<img src="public/tutoriales/06-recuperar-contrasena.webp" width="240" alt="Abrir el tutorial 6 de Ritma">](https://castellanosfelipe.github.io/Ritma/#06) | **[Recupera tu contraseña](https://castellanosfelipe.github.io/Ritma/#06)** · 1:04<br>Solicita el enlace de recuperación por correo, guarda una contraseña nueva y vuelve a iniciar sesión.<br>[Subtítulos en español](public/tutoriales/06-recuperar-contrasena.vtt) |
 | [<img src="public/tutoriales/07-llave-de-acceso.webp" width="240" alt="Abrir el tutorial 7 de Ritma">](https://castellanosfelipe.github.io/Ritma/#07) | **[Acceso con passkey](https://castellanosfelipe.github.io/Ritma/#07)** · 1:01<br>Registra una llave de acceso en tu perfil y úsala para entrar con tu huella, tu rostro o tu PIN.<br>[Subtítulos en español](public/tutoriales/07-llave-de-acceso.vtt) |
 
-Los tutoriales usan datos de ejemplo. La pantalla de confirmación de la llave es una ilustración y puede variar según tu dispositivo.
+En los videos, **Felipe Castillo** (avatar **FC**) es el perfil de demostración. Cuando el tutorial muestra cómo crear una cuenta personal, recuperar la contraseña o usar una llave de acceso, verás la cuenta de ejemplo de **Ana Pérez**. La pantalla de confirmación de la llave es una ilustración y puede variar según tu dispositivo.
 
 ## Ejecutar en local
 
