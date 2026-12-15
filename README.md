@@ -24,7 +24,7 @@ Si olvidaste la contraseña, selecciona **¿Olvidaste tu contraseña?** en el fo
 
 Con **Hoy** puedes ver cuántas metas completaste y qué hábitos te quedan pendientes. **Últimos 7 días** compara tu progreso diario en una gráfica. También puedes añadir **Hoy** a la pantalla bloqueada del iPhone.
 
-1. [Instala la app de Ritma con Xcode desde un Mac](apple/README.md). Requiere iOS 17 o macOS 14 en adelante. La guía explica cómo probarla con una cuenta gratuita de Apple.
+1. [Descarga el proyecto de Xcode](https://castellanosfelipe.github.io/Ritma/Ritma-widgets-Apple.zip) y sigue la [guía de instalación en Mac](apple/README.md). Requiere iOS 17 o macOS 14 en adelante. Puedes probarlo con una cuenta gratuita de Apple.
 2. Abre [Widgets en tu cuenta de Ritma](https://ritma.felipepena.co/#widgets), pulsa **Vincular dispositivo** y genera un código. Ingrésalo en la app del iPhone o el Mac en los siguientes 10 minutos.
 3. Busca **Ritma** en la galería de widgets y elige el tamaño. Cada dispositivo tiene acceso de solo lectura durante 90 días. Puedes desvincularlo cuando quieras desde el menú de tu perfil.
 

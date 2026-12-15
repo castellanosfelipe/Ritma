@@ -1,4 +1,4 @@
-name: Publicar tutoriales de Ritma
+name: Publicar tutoriales y proyecto de widgets de Ritma
 
 on:
   push:
@@ -6,6 +6,7 @@ on:
     paths:
       - 'public/tutoriales/**'
       - 'public/ritma.svg'
+      - 'apple/**'
       - '.github/workflows/tutoriales.yml'
   workflow_dispatch:
 
@@ -37,6 +38,10 @@ jobs:
               -e "s|href=\"/\"|href=\"$GITHUB_SERVER_URL/$GITHUB_REPOSITORY\"|" \
               -e 's|Volver a Ritma|Ver en GitHub|' \
               public/tutoriales/index.html > _site/index.html
+      - name: Empaquetar el proyecto para Xcode
+        run: |
+          git archive --format=zip --output=_site/Ritma-widgets-Apple.zip HEAD apple
+          unzip -tq _site/Ritma-widgets-Apple.zip
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: _site

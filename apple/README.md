@@ -11,7 +11,7 @@ Consulta tus hábitos desde la pantalla de inicio del iPhone o el escritorio del
 
 Necesitas **iOS 17 o posterior** o **macOS 14 o posterior**, un Mac con Xcode 16 o posterior compatible con tu dispositivo y una cuenta de Apple. Esta versión se instala desde Xcode. La app web sigue funcionando por sí sola.
 
-1. [Descarga el proyecto](https://github.com/castellanosfelipe/Ritma/archive/refs/heads/main.zip), descomprímelo y abre `apple/Ritma.xcodeproj`. La carpeta `apple` contiene todo lo necesario para compilar la app y su extensión.
+1. [Descarga el proyecto de Xcode en ZIP](https://castellanosfelipe.github.io/Ritma/Ritma-widgets-Apple.zip), descomprímelo y abre `apple/Ritma.xcodeproj`. Si ya tienes el [repositorio completo](https://github.com/castellanosfelipe/Ritma), basta con abrir ese mismo archivo en la carpeta `apple`.
 2. En **Xcode → Settings → Accounts** (o **Apple Accounts**), inicia sesión con tu cuenta de Apple.
 3. Selecciona el proyecto **Ritma** en la barra lateral. En **Targets**, abre **Ritma → Signing & Capabilities**, activa **Automatically manage signing** y elige tu equipo en **Team**. Para pruebas gratuitas, usa **Personal Team**. Repite el paso con **RitmaWidgets** y elige el mismo equipo.
 4. Si Xcode indica que el identificador ya está ocupado, selecciona **Project → Ritma → Build Settings**, busca `RITMA_BUNDLE_ID` y cambia `co.felipepena.ritma` por un identificador único para Debug y Release. La app, la extensión y el grupo del llavero usan ese mismo valor.
