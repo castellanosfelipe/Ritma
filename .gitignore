@@ -11,3 +11,8 @@ correos/
 *.log
 *.sqlite*
 coverage/
+xcuserdata/
+DerivedData/
+*.xcuserstate
+*.xcresult
+.DS_Store

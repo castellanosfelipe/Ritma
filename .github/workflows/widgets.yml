@@ -1,0 +1,60 @@
+name: Comprobar widgets de Ritma
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apple/**'
+      - '.github/workflows/widgets.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compilar:
+    name: Xcode · ${{ matrix.platform }}
+    runs-on: macos-15
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: iOS
+            destination: generic/platform=iOS Simulator
+            folder: Debug-iphonesimulator
+            plugin: PlugIns
+          - platform: macOS
+            destination: platform=macOS,arch=arm64
+            folder: Debug
+            plugin: Contents/PlugIns
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compilar la app y comprobar la extensión
+        working-directory: apple
+        env:
+          DESTINATION: ${{ matrix.destination }}
+          FOLDER: ${{ matrix.folder }}
+          PLUGIN: ${{ matrix.plugin }}
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          plutil -lint App/Info.plist Widgets/Info.plist *.entitlements
+          if ! xcodebuild -project Ritma.xcodeproj -scheme Ritma -configuration Debug \
+            -destination "$DESTINATION" -derivedDataPath "$RUNNER_TEMP/Ritma" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build 2>&1 | tee "$RUNNER_TEMP/build.log"
+          then
+            grep -Ei 'error:|failed|not found' "$RUNNER_TEMP/build.log" | head -n 8 | cut -c 1-600 | sed 's/^/::error::/' || true
+            exit 1
+          fi
+          APP="$RUNNER_TEMP/Ritma/Build/Products/$FOLDER/Ritma.app"
+          test -d "$APP/$PLUGIN/RitmaWidgets.appex"
+          if [[ "$FOLDER" == "Debug" ]]; then
+            test -x "$APP/Contents/MacOS/Ritma"
+            test -x "$APP/$PLUGIN/RitmaWidgets.appex/Contents/MacOS/RitmaWidgets"
+          else
+            test -x "$APP/Ritma"
+            test -x "$APP/$PLUGIN/RitmaWidgets.appex/RitmaWidgets"
+          fi
