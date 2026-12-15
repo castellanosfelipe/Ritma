@@ -36,6 +36,11 @@ const schema = `
     PRIMARY KEY(session_key, purpose)
   );
   CREATE INDEX IF NOT EXISTS passkey_challenges_expiry ON passkey_challenges(expires);
+  CREATE TABLE IF NOT EXISTS widgets (
+    id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name TEXT NOT NULL, key TEXT UNIQUE NOT NULL, expires BIGINT NOT NULL, linked_at TEXT
+  );
+  CREATE INDEX IF NOT EXISTS widgets_owner ON widgets(owner);
   CREATE TABLE IF NOT EXISTS habits (
     owner TEXT REFERENCES users(id) ON DELETE CASCADE NOT NULL, id TEXT NOT NULL,
     body TEXT NOT NULL CHECK(json_typeof(body::json) = 'object'), PRIMARY KEY(owner, id),
@@ -61,7 +66,7 @@ const schema = `
     FOR target IN
       SELECT oid FROM pg_class WHERE relnamespace = current_schema()::regnamespace
         AND relname IN ('users', 'sessions', 'resets', 'passkeys', 'passkey_challenges',
-          'habits', 'entries', 'timers')
+          'widgets', 'habits', 'entries', 'timers')
         AND NOT relrowsecurity
     LOOP
       EXECUTE format('ALTER TABLE %s ENABLE ROW LEVEL SECURITY', target);

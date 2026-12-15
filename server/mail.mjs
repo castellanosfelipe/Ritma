@@ -6,7 +6,7 @@ import nodemailer from 'nodemailer'
 const subject = 'Cambia tu contraseña de Ritma'
 const expiry = 'El enlace funciona una sola vez y caduca en 30 minutos.'
 const warning =
-  'Al cambiar tu contraseña se cerrarán las sesiones abiertas y se anularán tus llaves de acceso. Podrás añadirlas de nuevo al iniciar sesión.'
+  'Al cambiar tu contraseña se cerrarán tus sesiones, se anularán tus llaves de acceso y se desvincularán tus widgets. Podrás volver a configurarlos al iniciar sesión.'
 const ignore = 'Si no solicitaste este cambio, ignora el mensaje. Tu contraseña seguirá igual.'
 
 const message = (url) =>

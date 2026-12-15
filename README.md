@@ -18,7 +18,15 @@ Desde la demostración, pulsa **Iniciar sesión**. En el celular, toca primero e
 
 Puedes gestionar hasta diez llaves. Para retirar una, abre **Llaves de acceso**, pulsa la papelera y confirma con tu contraseña. La llave deja de funcionar en Ritma, aunque aún aparezca en tu gestor de contraseñas.
 
-Si olvidaste la contraseña, selecciona **¿Olvidaste tu contraseña?** en el formulario de acceso. Escribe el correo de tu cuenta y abre el mensaje de Ritma. El enlace caduca a los 30 minutos y funciona una sola vez. Al cambiar la contraseña se cierran las sesiones anteriores y se anulan las llaves de acceso. Puedes registrarlas de nuevo después de iniciar sesión.
+Si olvidaste la contraseña, selecciona **¿Olvidaste tu contraseña?** en el formulario de acceso. Escribe el correo de tu cuenta y abre el mensaje de Ritma. El enlace caduca a los 30 minutos y funciona una sola vez. Al restablecer la contraseña se cierran las sesiones anteriores y se revocan las llaves de acceso y los permisos de los widgets. Después de iniciar sesión, puedes registrar las llaves y vincular tus dispositivos de nuevo.
+
+## Widgets para iPhone y Mac
+
+Con **Hoy** puedes ver cuántas metas completaste y qué hábitos te quedan pendientes. **Últimos 7 días** compara tu progreso diario en una gráfica. También puedes añadir **Hoy** a la pantalla bloqueada del iPhone.
+
+1. [Instala la app de Ritma con Xcode desde un Mac](apple/README.md). Requiere iOS 17 o macOS 14 en adelante. La guía explica cómo probarla con una cuenta gratuita de Apple.
+2. Abre [Widgets en tu cuenta de Ritma](https://ritma.felipepena.co/#widgets), pulsa **Vincular dispositivo** y genera un código. Ingrésalo en la app del iPhone o el Mac en los siguientes 10 minutos.
+3. Busca **Ritma** en la galería de widgets y elige el tamaño. Cada dispositivo tiene acceso de solo lectura durante 90 días. Puedes desvincularlo cuando quieras desde el menú de tu perfil.
 
 ## Videotutoriales
 

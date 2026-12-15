@@ -12,6 +12,7 @@ import {
   LayoutGrid,
   LogIn,
   LogOut,
+  MonitorSmartphone,
   Moon,
   Sun,
   Timer as TimerIcon,
@@ -27,6 +28,7 @@ import { Overview, Library, type ListActions } from './Overview'
 import { Confirm, EntryForm, HabitForm, ProfileForm, habitInput } from './Forms'
 import Access, { type AccessMode } from './Access'
 import { PasskeyManager } from './Passkeys'
+import { WidgetManager } from './Widgets'
 import { Brand, DigitalTime, Popover, Spinner, dateLabel, formatValue } from './ui'
 import { api, ApiError, browserZone, errorText } from './api'
 import { localDate } from './stats'
@@ -45,6 +47,7 @@ type Dialog =
   | { type: 'status'; habit: Habit; status: Plan['status'] }
   | { type: 'profile' }
   | { type: 'passkeys' }
+  | { type: 'widgets' }
 
 // El fragmento nunca se envía al servidor al abrir el enlace. Acepta también
 // enlaces antiguos y limpia la barra de direcciones antes de mostrar el formulario.
@@ -76,7 +79,8 @@ function App() {
   const [date, setDate] = useState(new Date())
   const [changing, change] = useState(false)
   const generation = useRef(0)
-  const [section, id] = path.split('/')
+  const widgetLink = path === 'widgets'
+  const [section, id] = (widgetLink ? 'hoy' : path).split('/')
   const detail = data?.habits.find((h) => h.id === id)
   function home() {
     history.replaceState(null, '', location.pathname + '#hoy')
@@ -91,7 +95,8 @@ function App() {
     setError('')
     notice(why)
     showAccess(mode)
-    home()
+    // Conserva la ruta de vinculación durante el acceso con contraseña o llave.
+    if (currentPath() !== 'widgets') home()
   }
   function authenticated(next: Snapshot, initial = false) {
     generation.current++
@@ -103,7 +108,7 @@ function App() {
     open(null)
     setDate(new Date())
     if (!initial) {
-      home()
+      if (next.user.demo || currentPath() !== 'widgets') home()
       channel?.postMessage('session')
     }
   }
@@ -120,7 +125,7 @@ function App() {
       if (attempt !== generation.current) return
       if (e instanceof ApiError && e.status === 401) {
         const previous = localStorage.getItem(sessionMarker)
-        if (!previous) {
+        if (!previous && currentPath() !== 'widgets') {
           try {
             await demo()
           } catch (reason) {
@@ -224,12 +229,16 @@ function App() {
         </button>
       </main>
     )
-  if (access)
+  if (access || (widgetLink && data?.user.demo))
     return (
       <Access
-        mode={access}
+        mode={access ?? 'login'}
         token={resetToken}
-        message={message}
+        message={
+          widgetLink && (!access || access === 'login')
+            ? 'Inicia sesión en tu cuenta personal para vincular los widgets de Ritma.'
+            : message
+        }
         onSuccess={(next) => authenticated(next)}
         onDemo={demo}
       />
@@ -324,10 +333,16 @@ function App() {
           Mi perfil
         </button>
         {!user.demo && (
-          <button onClick={() => open({ type: 'passkeys' })}>
-            <Fingerprint size={16} />
-            Llaves de acceso
-          </button>
+          <>
+            <button onClick={() => open({ type: 'passkeys' })}>
+              <Fingerprint size={16} />
+              Llaves de acceso
+            </button>
+            <button onClick={() => open({ type: 'widgets' })}>
+              <MonitorSmartphone size={16} />
+              Widgets
+            </button>
+          </>
         )}
         {mobile && (
           <button onClick={toggleTheme} disabled={changing}>
@@ -471,6 +486,14 @@ function App() {
       {dialog?.type === 'profile' && <ProfileForm {...f} />}
       {dialog?.type === 'passkeys' && !user.demo && (
         <PasskeyManager user={user} close={f.close} expired={() => toAccess('login', expired)} />
+      )}
+      {(dialog?.type === 'widgets' || widgetLink) && !user.demo && (
+        <WidgetManager
+          key={user.id}
+          user={user}
+          close={widgetLink ? home : f.close}
+          expired={() => toAccess('login', expired)}
+        />
       )}
       {dialog?.type === 'habit' && <HabitForm {...f} habit={dialog.habit} />}
       {dialog?.type === 'entry' && (

@@ -8,6 +8,7 @@ import { SessionStore, sessionDuration, digest, findUser, snapshot, transaction 
 import { email, password, requireValue, text, timezone, PublicError } from './validation.mjs'
 import { createDemo } from './demo.mjs'
 import { passkeyRoutes } from './passkeys.mjs'
+import { widgetRoutes } from './widgets.mjs'
 
 const derive = promisify(scrypt)
 const cost = { N: 65_536, r: 8, p: 2, maxmem: 128 * 1024 * 1024 }
@@ -117,6 +118,7 @@ export function authRoutes(router, db, { secret, secure, mailer, baseUrl, develo
   )
   router.use(auth.initialize(), auth.session())
   passkeyRoutes(router, db, { baseUrl, development, login, verify, throttle })
+  widgetRoutes(router, db, throttle)
 
   router.post('/register', throttle(15), async (req, res) => {
     const address = email(req.body.email)
@@ -193,6 +195,7 @@ export function authRoutes(router, db, { secret, secure, mailer, baseUrl, develo
           .run(hash, request.owner)
         await tx.prepare('DELETE FROM resets WHERE owner = ?').run(request.owner)
         await tx.prepare('DELETE FROM passkeys WHERE owner = ?').run(request.owner)
+        await tx.prepare('DELETE FROM widgets WHERE owner = ?').run(request.owner)
         await tx.prepare('DELETE FROM sessions WHERE owner = ?').run(request.owner)
       },
       request.owner

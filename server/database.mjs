@@ -41,6 +41,12 @@ export function openDatabase(filename) {
     ) STRICT;
     CREATE INDEX IF NOT EXISTS passkey_challenges_expiry ON passkey_challenges(expires);
 
+    CREATE TABLE IF NOT EXISTS widgets (
+      id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      name TEXT NOT NULL, key TEXT UNIQUE NOT NULL, expires INTEGER NOT NULL, linked_at TEXT
+    ) STRICT;
+    CREATE INDEX IF NOT EXISTS widgets_owner ON widgets(owner);
+
     -- The schedule versions live together with the habit they belong to.
     CREATE TABLE IF NOT EXISTS habits (
       owner TEXT REFERENCES users(id) ON DELETE CASCADE NOT NULL, id TEXT NOT NULL,

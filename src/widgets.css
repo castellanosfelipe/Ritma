@@ -1,0 +1,75 @@
+.widget-manager {
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.widget-intro,
+.widget-notice,
+.widget-devices,
+.widget-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.widget-intro,
+.widget-code {
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--soft);
+}
+.widget-intro svg {
+  color: var(--primary);
+}
+.widget-intro p {
+  margin-top: 3px;
+}
+.widget-manager .text-action,
+.widget-manager .icon-btn {
+  min-height: 44px;
+}
+.widget-manager .icon-btn {
+  width: 44px;
+}
+.widget-manager .btn {
+  white-space: normal;
+}
+.widget-notice {
+  color: var(--green);
+  gap: 8px;
+}
+.widget-notice:empty {
+  display: none;
+}
+.widget-code {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+.widget-code code {
+  font-size: clamp(18px, 5.6vw, 26px);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  user-select: all;
+}
+.widget-devices,
+.widget-list li {
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+  padding-block: 7px;
+}
+.widget-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.widget-list li > div {
+  min-width: 0;
+}
+.widget-list time {
+  display: block;
+  margin-top: 2px;
+}
+.widget-list .icon-btn:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+  color: var(--danger);
+}

@@ -283,7 +283,7 @@ export default function Access({ mode, token, message, onSuccess, onDemo }: Acce
                 ) : screen === 'forgot' ? (
                   'Escribe el correo de tu cuenta para recibir un enlace de recuperación.'
                 ) : (
-                  'Al cambiar la contraseña se cerrarán tus sesiones y se eliminarán tus llaves de acceso. Podrás volver a añadirlas desde el menú de usuario.'
+                  'Al cambiar la contraseña se cerrarán tus sesiones, se eliminarán tus llaves de acceso y se desvincularán tus widgets. Podrás volver a configurarlos desde el menú de usuario.'
                 ))}
             </p>
             {sent ? (

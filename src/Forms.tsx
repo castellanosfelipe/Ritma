@@ -39,7 +39,7 @@ interface FormProps {
   close: () => void
   done: (text: string) => void
 }
-function useSaving() {
+export function useSaving() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const lock = useRef(false)
