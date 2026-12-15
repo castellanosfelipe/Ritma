@@ -14,7 +14,7 @@ permissions:
 jobs:
   compilar:
     name: Xcode · ${{ matrix.platform }}
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -25,7 +25,7 @@ jobs:
             folder: Debug-iphonesimulator
             plugin: PlugIns
           - platform: macOS
-            destination: platform=macOS,arch=arm64
+            destination: generic/platform=macOS
             folder: Debug
             plugin: Contents/PlugIns
     steps:
