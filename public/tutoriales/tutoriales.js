@@ -62,6 +62,7 @@ function selectChapter() {
   document.querySelector('#position').textContent = 'Tutorial ' + (index + 1) + ' de ' + links.length
   document.querySelector('#download').href = file + '.mp4'
   document.querySelector('#captions').href = file + '.vtt'
+  document.querySelector('#widgets').hidden = !current.hasAttribute('data-widgets')
   next.hidden = index === links.length - 1
   if (!next.hidden) {
     next.href = links[index + 1].hash

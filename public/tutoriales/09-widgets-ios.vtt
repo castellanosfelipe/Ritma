@@ -1,0 +1,220 @@
+WEBVTT
+
+00:00:00.510 --> 00:00:03.100 line:6%
+Instala los widgets de Ritma en tu iPhone
+
+00:00:03.100 --> 00:00:06.321 line:6%
+y consulta tu progreso desde la pantalla bloqueada.
+
+00:00:06.877 --> 00:00:10.954 line:6%
+Necesitas un iPhone con iOS 17 o posterior.
+
+00:00:11.040 --> 00:00:13.883 line:6%
+También necesitas un Mac con Xcode 16
+
+00:00:13.883 --> 00:00:16.803 line:6%
+o posterior, compatible con tu iPhone.
+
+00:00:17.377 --> 00:00:19.412 line:6%
+En el repositorio de Ritma,
+
+00:00:19.412 --> 00:00:22.654 line:6%
+busca la sección Widgets para iPhone y Mac.
+
+00:00:22.748 --> 00:00:25.612 line:6%
+Haz clic en Descarga el proyecto de Xcode.
+
+00:00:26.168 --> 00:00:29.162 line:6%
+En Descargas, descomprime el archivo ZIP.
+
+00:00:29.248 --> 00:00:30.804 line:6%
+Abre la carpeta apple
+
+00:00:30.804 --> 00:00:33.841 line:6%
+y haz doble clic en el proyecto de Ritma.
+
+00:00:34.418 --> 00:00:37.226 line:77%
+Abre el menú de Xcode y entra en Settings.
+
+00:00:37.332 --> 00:00:41.263 line:6%
+En Apple Accounts, inicia sesión con tu cuenta de Apple.
+
+00:00:41.835 --> 00:00:44.084 line:77%
+Selecciona el proyecto Ritma
+
+00:00:44.084 --> 00:00:46.334 line:6%
+y luego la aplicación Ritma.
+
+00:00:46.415 --> 00:00:50.684 line:77%
+En Signing & Capabilities, activa la firma automática.
+
+00:00:50.790 --> 00:00:53.474 line:6%
+En Team, elige tu equipo personal.
+
+00:00:54.043 --> 00:00:56.057 line:6%
+Selecciona RitmaWidgets.
+
+00:00:56.165 --> 00:00:58.167 line:6%
+Usa la firma automática
+
+00:00:58.167 --> 00:01:01.561 line:6%
+y el mismo equipo que en la aplicación.
+
+00:01:02.127 --> 00:01:04.553 line:6%
+Si el identificador ya está ocupado,
+
+00:01:04.553 --> 00:01:06.778 line:77%
+abre Build Settings del proyecto.
+
+00:01:06.873 --> 00:01:08.908 line:6%
+Busca la variable resaltada
+
+00:01:08.908 --> 00:01:13.130 line:6%
+y asigna un identificador único a ambas configuraciones.
+
+00:01:13.710 --> 00:01:17.665 line:6%
+Conecta el iPhone al Mac con un cable y desbloquéalo.
+
+00:01:17.748 --> 00:01:20.288 line:6%
+Si aparece el aviso, toca Confiar
+
+00:01:20.288 --> 00:01:22.827 line:6%
+solo si reconoces la computadora.
+
+00:01:23.418 --> 00:01:25.701 line:77%
+Selecciona tu iPhone en Xcode.
+
+00:01:25.790 --> 00:01:29.111 line:6%
+Si te lo pide, abre Configuración en el iPhone.
+
+00:01:29.207 --> 00:01:31.151 line:6%
+En Privacidad y seguridad,
+
+00:01:31.151 --> 00:01:33.545 line:6%
+activa el modo de desarrollador.
+
+00:01:34.127 --> 00:01:37.118 line:6%
+Este modo reduce la seguridad del dispositivo.
+
+00:01:37.207 --> 00:01:40.981 line:6%
+Lee el aviso y, si estás de acuerdo, toca Reiniciar.
+
+00:01:41.082 --> 00:01:43.637 line:6%
+Desbloquea el iPhone, pulsa Activar
+
+00:01:43.637 --> 00:01:45.462 line:6%
+y confirma con tu código.
+
+00:01:46.043 --> 00:01:49.968 line:77%
+En Xcode, comprueba que elegiste Ritma y tu iPhone.
+
+00:01:50.082 --> 00:01:52.511 line:77%
+Pulsa el triángulo para instalar
+
+00:01:52.511 --> 00:01:54.940 line:6%
+la app y abrirla en el teléfono.
+
+00:01:55.502 --> 00:01:57.330 line:6%
+Abre Ritma en el navegador
+
+00:01:57.330 --> 00:02:00.002 line:6%
+e inicia sesión en tu cuenta personal.
+
+00:02:00.082 --> 00:02:02.902 line:6%
+Haz clic en tu avatar y elige Widgets.
+
+00:02:03.460 --> 00:02:05.537 line:6%
+Pulsa Vincular dispositivo.
+
+00:02:05.623 --> 00:02:08.519 line:6%
+Escribe un nombre, como Mi iPhone,
+
+00:02:08.519 --> 00:02:10.478 line:6%
+y pulsa Generar código.
+
+00:02:11.043 --> 00:02:13.912 line:6%
+Cada dispositivo necesita su propio código.
+
+00:02:13.998 --> 00:02:16.235 line:6%
+Tienes diez minutos para usarlo.
+
+00:02:16.332 --> 00:02:17.690 line:6%
+No lo compartas.
+
+00:02:18.252 --> 00:02:20.342 line:6%
+En la app de Ritma del iPhone,
+
+00:02:20.342 --> 00:02:22.850 line:6%
+escribe el código que ves en el Mac.
+
+00:02:22.957 --> 00:02:25.014 line:6%
+Toca Vincular dispositivo.
+
+00:02:25.585 --> 00:02:28.483 line:6%
+Regresa al navegador y pulsa Ya lo vinculé.
+
+00:02:28.582 --> 00:02:32.434 line:6%
+Tu iPhone podrá consultar el progreso durante 90 días.
+
+00:02:32.540 --> 00:02:34.934 line:6%
+Aquí puedes desvincularlo antes.
+
+00:02:35.502 --> 00:02:39.823 line:6%
+Mantén pulsada una zona libre de la pantalla de inicio.
+
+00:02:39.915 --> 00:02:42.148 line:77%
+Toca Editar y luego Añadir widget.
+
+00:02:42.248 --> 00:02:45.148 line:77%
+En algunas versiones verás un signo más.
+
+00:02:45.710 --> 00:02:48.274 line:6%
+Busca Ritma, elige el tamaño de Hoy
+
+00:02:48.274 --> 00:02:49.813 line:6%
+y toca Añadir widget.
+
+00:02:49.915 --> 00:02:52.777 line:6%
+Repite el proceso con Últimos 7 días
+
+00:02:52.777 --> 00:02:54.605 line:6%
+y confirma los cambios.
+
+00:02:55.168 --> 00:02:58.073 line:6%
+Mantén pulsada la pantalla bloqueada
+
+00:02:58.073 --> 00:02:59.687 line:6%
+y toca Personalizar.
+
+00:02:59.790 --> 00:03:01.673 line:6%
+Elige Pantalla bloqueada
+
+00:03:01.673 --> 00:03:04.185 line:6%
+y toca el espacio bajo el reloj.
+
+00:03:04.752 --> 00:03:06.801 line:6%
+Busca Ritma y elige el formato
+
+00:03:06.801 --> 00:03:08.851 line:6%
+circular o rectangular de Hoy.
+
+00:03:08.957 --> 00:03:11.619 line:77%
+Cierra el selector y guarda los cambios.
+
+00:03:12.210 --> 00:03:14.601 line:6%
+Para solicitar una actualización,
+
+00:03:14.601 --> 00:03:17.426 line:77%
+abre la app y pulsa la flecha circular.
+
+00:03:17.540 --> 00:03:20.626 line:6%
+El sistema decide cuándo se refleja el cambio.
+
+00:03:21.210 --> 00:03:23.465 line:6%
+Con la cuenta gratuita de Apple,
+
+00:03:23.465 --> 00:03:25.931 line:6%
+la firma de prueba dura siete días.
+
+00:03:26.040 --> 00:03:29.758 line:77%
+Cuando caduque, vuelve a instalar la app desde Xcode.

@@ -160,6 +160,24 @@ video::cue {
 .actions {
   flex-wrap: wrap;
 }
+#widgets {
+  font-size: 0.94rem;
+  color: var(--muted);
+  margin: 2px 0 22px;
+}
+#widgets div {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 20px;
+  margin-top: 6px;
+}
+#widgets a {
+  color: var(--primary);
+  font-weight: 650;
+  padding-block: 7px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 nav,
 details {
   border: 1px solid var(--border);

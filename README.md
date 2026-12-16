@@ -24,13 +24,15 @@ Si olvidaste la contraseña, selecciona **¿Olvidaste tu contraseña?** en el fo
 
 Con **Hoy** puedes ver cuántas metas completaste y qué hábitos te quedan pendientes. **Últimos 7 días** compara tu progreso diario en una gráfica. También puedes añadir **Hoy** a la pantalla bloqueada del iPhone.
 
+**Instalación y configuración en video** · [Mac con macOS](https://castellanosfelipe.github.io/Ritma/#08) · [iPhone con iOS](https://castellanosfelipe.github.io/Ritma/#09)
+
 1. [Descarga el proyecto de Xcode](https://castellanosfelipe.github.io/Ritma/Ritma-widgets-Apple.zip) y sigue la [guía de instalación en Mac](apple/README.md). Requiere iOS 17 o macOS 14 en adelante. Puedes probarlo con una cuenta gratuita de Apple.
 2. Abre [Widgets en tu cuenta de Ritma](https://ritma.felipepena.co/#widgets), pulsa **Vincular dispositivo** y genera un código. Ingrésalo en la app del iPhone o el Mac en los siguientes 10 minutos.
 3. Busca **Ritma** en la galería de widgets y elige el tamaño. Cada dispositivo tiene acceso de solo lectura durante 90 días. Puedes desvincularlo cuando quieras desde el menú de tu perfil.
 
 ## Videotutoriales
 
-**[▶ Ver los siete tutoriales en línea](https://castellanosfelipe.github.io/Ritma/)** · 7 min 10 s en total
+**[▶ Ver los nueve tutoriales en línea](https://castellanosfelipe.github.io/Ritma/)** · 13 min 27 s en total
 
 Elige una portada o un título para reproducir el video en tu navegador, sin instalar Ritma ni descargar archivos. Los tutoriales tienen narración y subtítulos en español. En **Transcripción**, pulsa una marca de tiempo para ir directamente a ese paso.
 
@@ -43,8 +45,10 @@ Elige una portada o un título para reproducir el video en tu navegador, sin ins
 | [<img src="public/tutoriales/05-gestionar-habitos.webp" width="240" alt="Abrir el tutorial 5 de Ritma">](https://castellanosfelipe.github.io/Ritma/#05) | **[Organiza tus hábitos](https://castellanosfelipe.github.io/Ritma/#05)** · 0:58<br>Ajusta una meta, pausa un hábito y aprende a reanudarlo o archivarlo sin perder su historial.<br>[Subtítulos en español](public/tutoriales/05-gestionar-habitos.vtt) |
 | [<img src="public/tutoriales/06-recuperar-contrasena.webp" width="240" alt="Abrir el tutorial 6 de Ritma">](https://castellanosfelipe.github.io/Ritma/#06) | **[Recupera tu contraseña](https://castellanosfelipe.github.io/Ritma/#06)** · 1:04<br>Solicita el enlace de recuperación por correo, guarda una contraseña nueva y vuelve a iniciar sesión.<br>[Subtítulos en español](public/tutoriales/06-recuperar-contrasena.vtt) |
 | [<img src="public/tutoriales/07-llave-de-acceso.webp" width="240" alt="Abrir el tutorial 7 de Ritma">](https://castellanosfelipe.github.io/Ritma/#07) | **[Acceso con passkey](https://castellanosfelipe.github.io/Ritma/#07)** · 1:01<br>Registra una llave de acceso en tu perfil y úsala para entrar con tu huella, tu rostro o tu PIN.<br>[Subtítulos en español](public/tutoriales/07-llave-de-acceso.vtt) |
+| [<img src="public/tutoriales/08-widgets-macos.webp" width="240" alt="Abrir el tutorial de widgets en macOS">](https://castellanosfelipe.github.io/Ritma/#08) | **[Widgets en macOS](https://castellanosfelipe.github.io/Ritma/#08)** · 2:46<br>Descarga el proyecto, configura la firma en Xcode, vincula tu Mac y añade Hoy y Últimos 7 días al escritorio.<br>[Subtítulos en español](public/tutoriales/08-widgets-macos.vtt) |
+| [<img src="public/tutoriales/09-widgets-ios.webp" width="240" alt="Abrir el tutorial de widgets en iOS">](https://castellanosfelipe.github.io/Ritma/#09) | **[Widgets en iOS](https://castellanosfelipe.github.io/Ritma/#09)** · 3:31<br>Instala la app desde el Mac, vincula el iPhone y añade widgets a la pantalla de inicio y a la pantalla bloqueada.<br>[Subtítulos en español](public/tutoriales/09-widgets-ios.vtt) |
 
-En los videos, **Felipe Castillo** (avatar **FC**) es el perfil de demostración. Cuando el tutorial muestra cómo crear una cuenta personal, recuperar la contraseña o usar una llave de acceso, verás la cuenta de ejemplo de **Ana Pérez**. La pantalla de confirmación de la llave es una ilustración y puede variar según tu dispositivo.
+Los tutoriales usan datos ficticios. **Felipe Castillo** (avatar **FC**) aparece en la demostración y en los ejemplos de vinculación con una cuenta personal. **Ana Pérez** aparece en los pasos de registro, recuperación de contraseña y acceso con passkey. Los códigos de ejemplo no funcionan. Las pantallas de Apple y la confirmación de la llave son ilustraciones y pueden variar según el dispositivo.
 
 ## Ejecutar en local
 

@@ -2,6 +2,10 @@
 
 Consulta tus hábitos desde la pantalla de inicio del iPhone o el escritorio del Mac. Al pulsar un widget vinculado, la app abre en el navegador la sección correspondiente de [Ritma](https://ritma.felipepena.co/).
 
+**Instalación y configuración en video** · [macOS, 2 min 46 s](https://castellanosfelipe.github.io/Ritma/#08) · [iOS, 3 min 31 s](https://castellanosfelipe.github.io/Ritma/#09)
+
+Si ya tienes la app instalada, abre **Transcripción** en el reproductor y pulsa el minuto 1:22 en macOS o 1:55 en iOS para empezar por la vinculación.
+
 | Widget | Qué muestra | Dónde añadirlo |
 | --- | --- | --- |
 | **Hoy** | Cuántas metas completaste y, según el tamaño, el avance de tus hábitos con los pendientes primero. | Pequeño, mediano y grande en iPhone y Mac. También circular y rectangular en la pantalla bloqueada del iPhone. |

@@ -6,12 +6,12 @@
     <meta name="theme-color" content="#7046df" />
     <meta
       name="description"
-      content="Siete tutoriales de Ritma para crear hábitos, registrar actividades, consultar estadísticas, recuperar tu contraseña e iniciar sesión con una passkey."
+      content="Nueve tutoriales de Ritma para registrar hábitos, consultar estadísticas, recuperar tu contraseña, usar una passkey y configurar widgets en macOS y iOS."
     />
     <title>Tutoriales · Ritma</title>
     <link rel="icon" href="../ritma.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="tutoriales.css" />
-    <script defer src="tutoriales.js"></script>
+    <link rel="stylesheet" href="tutoriales.css?v=9" />
+    <script defer src="tutoriales.js?v=9"></script>
   </head>
   <body>
     <header>
@@ -43,6 +43,26 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
           </a>
         </div>
+        <aside id="widgets" aria-label="Recursos para instalar los widgets" hidden>
+          <p>
+            Necesitas un Mac con Xcode para instalar la app en ambos dispositivos. Las pantallas de Apple
+            son ilustraciones y pueden variar según la versión.
+          </p>
+          <div>
+            <a href="https://castellanosfelipe.github.io/Ritma/Ritma-widgets-Apple.zip" download
+              >Proyecto de Xcode (ZIP)</a
+            >
+            <a
+              href="https://github.com/castellanosfelipe/Ritma/tree/main/apple"
+              target="_blank"
+              rel="noopener"
+              >Guía de instalación</a
+            >
+            <a href="https://ritma.felipepena.co/#widgets" target="_blank" rel="noopener"
+              >Vincular dispositivo</a
+            >
+          </div>
+        </aside>
         <details>
           <summary>
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -107,6 +127,23 @@
               <span
                 ><strong>Acceso con passkey</strong>Crea una llave de acceso y úsala para iniciar
                 sesión.</span
+              >
+            </a>
+          </li>
+          <li>
+            <a href="#08" data-file="08-widgets-macos" data-widgets>
+              <span class="number">08</span>
+              <span
+                ><strong>Widgets en macOS</strong>Instala Ritma y añade los widgets al escritorio.</span
+              >
+            </a>
+          </li>
+          <li>
+            <a href="#09" data-file="09-widgets-ios" data-widgets>
+              <span class="number">09</span>
+              <span
+                ><strong>Widgets en iOS</strong>Configura el inicio y la pantalla bloqueada del
+                iPhone.</span
               >
             </a>
           </li>
